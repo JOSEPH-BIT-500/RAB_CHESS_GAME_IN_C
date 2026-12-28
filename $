@@ -1,0 +1,545 @@
+#include <stdbool.h>
+#include <stdio.h>
+#include <raylib.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define HEIGHT_AND_WIDTH 1064 
+#define SQUARE_HEIGHT_AND_WIDTH 133
+#define CHESS_BOARD_DIMENSION 8
+#define FPS 60
+
+// DIN RAB PEICES TEXTURESSS 
+// INSTEAD OF DECLARING THOSE VARIABLES LIKEEE THIS IF WE USE "#define" THE PROGRAM LITERALLY BECOMES A MEMORY BOMBINGGG
+
+Texture2D WHITE_ROCK;
+Texture2D WHITE_KNIGHT; 
+Texture2D WHITE_BISHOP; 
+Texture2D WHITE_QUEEN; 
+Texture2D WHITE_PAWN; 
+Texture2D WHITE_KING; 
+
+Texture2D BLACK_PAWN; 
+Texture2D BLACK_ROCK; 
+Texture2D BLACK_KNIGHT; 
+Texture2D BLACK_BISHOP; 
+Texture2D BLACK_QUEEN; 
+Texture2D BLACK_KING; 
+
+
+// DIN RAB SOUND :
+Sound rs;
+
+// DIN RABBBB L PAWN TRACKING VARIABLESS 
+int w_p_t[8];
+int pawn_rab_index;
+
+int b_p_t = 0;
+
+// DIN RABBB YA ZIBII ZOKOMM PRESSING VARIABLES : 
+int p_p_o_n = 0;
+
+typedef struct {
+    int x;
+    int y;
+}piece_pos;
+
+typedef struct {
+    piece_pos pos;
+    char *piece_rab_name;
+}piece;
+
+// RAB CHESS BOARDDD 
+piece CHESS_RAB_BOARD[8][8]; 
+piece WHITE_ROCK_1_POS;
+piece WHITE_ROCK_2_POS;
+piece WHITE_KNIGHT_1_POS;
+piece WHITE_KNIGHT_2_POS;
+piece WHITE_BISHOP_1_POS;
+piece WHITE_BISHOP_2_POS;
+
+piece WHITE_QUEEN_POS;
+
+piece WHITE_PAWN_1_POS;
+piece WHITE_PAWN_2_POS;
+piece WHITE_PAWN_3_POS;
+piece WHITE_PAWN_4_POS;
+piece WHITE_PAWN_5_POS;
+piece WHITE_PAWN_6_POS;
+piece WHITE_PAWN_7_POS;
+piece WHITE_PAWN_8_POS;
+
+piece WHITE_KING_POS;
+
+
+
+piece BLACK_PAWN_1_POS;
+piece BLACK_PAWN_2_POS;
+piece BLACK_PAWN_3_POS;
+piece BLACK_PAWN_4_POS;
+piece BLACK_PAWN_5_POS;
+piece BLACK_PAWN_6_POS;
+piece BLACK_PAWN_7_POS;
+piece BLACK_PAWN_8_POS;
+
+piece BLACK_ROCK_1_POS;
+piece BLACK_ROCK_2_POS;
+piece BLACK_KNIGHT_1_POS;
+piece BLACK_KNIGHT_2_POS;
+piece BLACK_BISHOP_1_POS;
+piece BLACK_BISHOP_2_POS;
+piece BLACK_QUEEN_POS;
+piece BLACK_KING_POS;
+
+piece WHITE_PAWNS[8];
+piece BLACK_PAWNS[8];
+
+// chess_boar 
+piece CHESS_RAB_BOARD[8][8] = {
+    {WHITE_ROCK_1_POS, WHITE_KNIGHT_1_POS, WHITE_BISHOP_1_POS, WHITE_QUEEN_POS, WHITE_KING_POS, WHITE_BISHOP_2_POS, WHITE_KNIGHT_2_POS, WHITE_ROCK_2_POS},
+    {WHITE_PAWNS[0], WHITE_PAWNS[1], WHITE_PAWNS[2], WHITE_PAWNS[3], WHITE_PAWNS[4], WHITE_PAWNS[5], WHITE_PAWNS[6], WHITE_PAWNS[7]},
+    {},
+    {},
+    {},
+    {},
+    {BLACK_PAWNS[0], BLACK_PAWNS[1], BLACK_PAWNS[2], BLACK_PAWNS[3], BLACK_PAWNS[4], BLACK_PAWNS[5], BLACK_PAWNS[6], BLACK_PAWNS[7]},
+    {BLACK_ROCK_1_POS, BLACK_KNIGHT_1_POS, BLACK_BISHOP_1_POS, BLACK_QUEEN_POS, BLACK_KING_POS, BLACK_BISHOP_2_POS, BLACK_KNIGHT_2_POS, BLACK_ROCK_2_POS},
+   };
+
+
+
+void CLEAN_RAB_TEXTURE() {
+    UnloadTexture(WHITE_ROCK);
+    UnloadTexture(WHITE_KNIGHT);
+    UnloadTexture(WHITE_BISHOP);
+    UnloadTexture(WHITE_QUEEN);
+    UnloadTexture(WHITE_PAWN);
+    UnloadTexture(WHITE_KING);
+
+
+    UnloadTexture(BLACK_ROCK);
+    UnloadTexture(WHITE_KNIGHT);
+    UnloadTexture(WHITE_BISHOP);
+    UnloadTexture(WHITE_QUEEN);
+    UnloadTexture(WHITE_PAWN);
+    UnloadTexture(WHITE_KING);
+}
+
+int w_r = 0;
+int w_k = 0;
+int w_b = 0;
+int w_p = 1;
+
+int b_r = 0;
+int b_k = 0;
+int b_b = 0;
+int b_p = 1;
+
+Vector2 pawnn;
+
+bool k;
+
+void initialize(int row, int column) {
+    if(row == 0 && column == 0) {
+      CHESS_RAB_BOARD[0][0] = WHITE_ROCK_1_POS;
+    }
+    // CHESS_RAB_BOARD = WHITE_KNIGHT_1_POS;
+    // CHESS_RAB_BOARD = WHITE_BISHOP_1_POS;
+    // CHESS_RAB_BOARD = WHITE_QUEEN_POS;
+    // CHESS_RAB_BOARD = WHITE_KING_POS;
+    // CHESS_RAB_BOARD = WHITE_BISHOP_2_POS;
+    // CHESS_RAB_BOARD = WHITE_KNIGHT_2_POS;
+    // CHESS_RAB_BOARD = WHITE_ROCK_2_POS;
+
+    // CHESS_RAB_BOARD = WHITE_PAWNS[0];
+    // CHESS_RAB_BOARD = WHITE_PAWNS[1];
+    // CHESS_RAB_BOARD = WHITE_PAWNS[2];
+    // CHESS_RAB_BOARD = WHITE_PAWNS[3];
+    // CHESS_RAB_BOARD = WHITE_PAWNS[4];
+    // CHESS_RAB_BOARD = WHITE_PAWNS[5];
+    // CHESS_RAB_BOARD = WHITE_PAWNS[6];
+    // CHESS_RAB_BOARD = WHITE_PAWNS[7];
+
+    // CHESS_RAB_BOARD = BLACK_PAWNS[0];
+    // CHESS_RAB_BOARD = BLACK_PAWNS[1];
+    // CHESS_RAB_BOARD = BLACK_PAWNS[2];
+    // CHESS_RAB_BOARD = BLACK_PAWNS[3];
+    // CHESS_RAB_BOARD = BLACK_PAWNS[4];
+    // CHESS_RAB_BOARD = BLACK_PAWNS[5];
+    // CHESS_RAB_BOARD = BLACK_PAWNS[6];
+    // CHESS_RAB_BOARD = BLACK_PAWNS[7];
+
+
+    // CHESS_RAB_BOARD = BLACK_ROCK_1_POS;
+    // CHESS_RAB_BOARD = BLACK_KNIGHT_1_POS;
+    // CHESS_RAB_BOARD = BLACK_BISHOP_1_POS;
+    // CHESS_RAB_BOARD = BLACK_QUEEN_POS;
+    // CHESS_RAB_BOARD = BLACK_KING_POS;
+    // CHESS_RAB_BOARD = BLACK_BISHOP_2_POS;
+    // CHESS_RAB_BOARD = BLACK_KNIGHT_2_POS;
+    // CHESS_RAB_BOARD = BLACK_ROCK_2_POS;
+}
+
+void DRAW(char RAB_PIECE, int XPOS, int YPOS, int RAB_SIDE) {
+                if(RAB_SIDE == 0) {
+                    if(RAB_PIECE == 'R') {
+                        DrawTexture(WHITE_ROCK, (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH, (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH, WHITE);
+                      if(w_r == 0) {
+                          WHITE_ROCK_1_POS.pos.x = (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH; 
+                          WHITE_ROCK_1_POS.pos.y = (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH;
+                          WHITE_ROCK_1_POS.piece_rab_name = "w_r_1";
+                          w_r++;
+                      }else {
+                          WHITE_ROCK_2_POS.pos.x = (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH; 
+                          WHITE_ROCK_2_POS.pos.y = (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH;
+                          WHITE_ROCK_2_POS.piece_rab_name = "w_r_2";
+                          w_r++;
+                      }
+                    }else if(RAB_PIECE == 'K') {
+                        DrawTexture(WHITE_KNIGHT, (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH, (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH, WHITE);
+                        if(w_k == 0)  {
+                             WHITE_KNIGHT_1_POS.pos.x = (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH; 
+                             WHITE_KNIGHT_1_POS.pos.y = (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH;
+                             WHITE_KNIGHT_1_POS.piece_rab_name = "w_k_1";
+                        }else {
+                             WHITE_KNIGHT_2_POS.pos.x = (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH; 
+                             WHITE_KNIGHT_2_POS.pos.y = (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH;
+                             WHITE_KNIGHT_2_POS.piece_rab_name = "w_k_2";
+                        }
+                                              
+                    }else if(RAB_PIECE== 'B') {
+                        DrawTexture(WHITE_BISHOP, (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH, (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH, WHITE);
+                        if(w_b == 0) {
+                            WHITE_BISHOP_1_POS.pos.x = (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH; 
+                            WHITE_BISHOP_1_POS.pos.y = (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH;
+                            WHITE_BISHOP_1_POS.piece_rab_name = "w_b_1";
+                            w_b++;
+                        }else {
+                            WHITE_BISHOP_2_POS.pos.x = (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH; 
+                            WHITE_BISHOP_2_POS.pos.y = (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH;
+                            WHITE_BISHOP_2_POS.piece_rab_name = "w_b_2";
+                            w_b++;
+                        }
+                    }else if(RAB_PIECE== 'G') {
+                        DrawTexture(WHITE_KING, (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH, (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH, WHITE);
+                            WHITE_KING_POS.pos.x = (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH; 
+                            WHITE_KING_POS.pos.y = (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH;
+                            WHITE_KING_POS.piece_rab_name = "w_k";
+                       
+                    }else if(RAB_PIECE== 'Q') {
+                        DrawTexture(WHITE_QUEEN, (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH, (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH, WHITE);
+                        WHITE_QUEEN_POS.pos.x = (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH; 
+                        WHITE_QUEEN_POS.pos.y = (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH;
+                        WHITE_QUEEN_POS.piece_rab_name = "w_q";
+
+                      
+                    }else if (RAB_PIECE == 'P') {
+                        DrawTexture(WHITE_PAWN, (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH, (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH, WHITE);
+                        if(w_p == 1) {
+                            WHITE_PAWNS[0].pos.x = (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH; 
+                            WHITE_PAWNS[0].pos.y = (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH;
+                            
+                            w_p++;
+                        }else if(w_p == 2) {
+
+                            WHITE_PAWNS[1].pos.x = (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH; 
+                            WHITE_PAWNS[1].pos.y = (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH;
+                            w_p++;
+
+                        }else if(w_p == 3) {
+                            WHITE_PAWNS[2].pos.x = (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH; 
+                            WHITE_PAWNS[2].pos.y = (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH;
+                            w_p++;
+
+                        }else if(w_p == 4) {
+                            WHITE_PAWNS[3].pos.x = (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH; 
+                            WHITE_PAWNS[3].pos.y = (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH;
+                            w_p++;
+                            
+                        }else if(w_p == 5) {
+                            WHITE_PAWNS[4].pos.x = (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH; 
+                            WHITE_PAWNS[4].pos.y = (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH;
+                            w_p++;
+                           
+                        }else if(w_p == 6) {
+                            WHITE_PAWNS[5].pos.x = (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH; 
+                            WHITE_PAWNS[5].pos.y = (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH;
+                            w_p++;
+
+                        }else if(w_p == 7) {
+                            WHITE_PAWNS[6].pos.x = (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH; 
+                            WHITE_PAWNS[7].pos.y = (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH;
+                            w_p++;
+                          
+                        }else if(w_p == 8) {
+                            WHITE_PAWNS[7].pos.x = (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH; 
+                            WHITE_PAWNS[7].pos.y = (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH;
+                            w_p++;
+
+                        }
+                    }
+                }else if(RAB_SIDE == 1) {
+                    if(RAB_PIECE == 'P') {
+                        DrawTexture(BLACK_PAWN, (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH, (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH, WHITE);
+                        if(b_p == 1) {
+                            BLACK_PAWNS[0].pos.x = (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH; 
+                            BLACK_PAWNS[0].pos.y = (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH;
+                            BLACK_PAWNS[0].piece_rab_name = "b_p_1";
+                            b_p++;
+
+                        }else if(b_p == 2) {
+                            BLACK_PAWNS[1].pos.x = (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH; 
+                            BLACK_PAWNS[1].pos.y = (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH;
+                            BLACK_PAWNS[1].piece_rab_name = "b_p_2";
+                            b_p++;
+
+                        }else if(b_p == 3) {
+                            BLACK_PAWNS[2].pos.x = (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH; 
+                            BLACK_PAWNS[2].pos.y = (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH;
+                            BLACK_PAWNS[2].piece_rab_name = "b_p_3";
+                            b_p++;
+
+                        }else if(b_p == 4) {
+                            BLACK_PAWNS[3].pos.x = (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH; 
+                            BLACK_PAWNS[3].pos.y = (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH;
+                            BLACK_PAWNS[3].piece_rab_name = "b_p_4";
+                            b_p++;
+
+                        }else if(b_p == 5) {
+                            BLACK_PAWNS[4].pos.x = (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH; 
+                            BLACK_PAWNS[4].pos.y = (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH;
+                            BLACK_PAWNS[4].piece_rab_name = "b_p_5";
+                            b_p++;
+
+                        }else if(b_p == 6) {
+                            BLACK_PAWNS[5].pos.x = (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH; 
+                            BLACK_PAWNS[5].pos.y = (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH;
+                            BLACK_PAWNS[5].piece_rab_name = "b_p_6";
+                            b_p++;
+
+                        }else if(b_p == 7) {
+                            BLACK_PAWNS[6].pos.x = (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH; 
+                            BLACK_PAWNS[6].pos.y = (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH;
+                            BLACK_PAWNS[6].piece_rab_name = "b_p_7";
+                            b_p++;
+
+                        }else if(b_p == 8) {
+                            BLACK_PAWNS[7].pos.x = (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH; 
+                            BLACK_PAWNS[7].pos.y = (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH;
+                            BLACK_PAWNS[7].piece_rab_name = "b_p_8";
+                            b_p++;
+
+                        }
+ 
+
+                        
+                    }else if(RAB_PIECE == 'R') {
+                        DrawTexture(BLACK_ROCK, (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH, (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH, WHITE);
+                        if(b_r == 0) {
+                            BLACK_ROCK_1_POS.pos.x = (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH; 
+                            BLACK_ROCK_1_POS.pos.y = (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH;
+                            BLACK_ROCK_1_POS.piece_rab_name = "b_r_1";
+                            b_r++;
+                        }else {
+                            BLACK_ROCK_2_POS.pos.x = (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH; 
+                            BLACK_ROCK_2_POS.pos.y = (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH;
+                            BLACK_ROCK_2_POS.piece_rab_name = "b_r_2";
+                            b_r++;
+                        }
+
+                    }else if(RAB_PIECE == 'K') {
+                        DrawTexture(BLACK_KNIGHT, (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH, (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH, WHITE);
+                        if(b_k == 0) {
+                           BLACK_KNIGHT_1_POS.pos.x = (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH; 
+                           BLACK_KNIGHT_1_POS.pos.y = (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH;
+                           BLACK_KNIGHT_1_POS.piece_rab_name = "b_k_1";
+                           b_k++;
+                        }else {
+                           BLACK_KNIGHT_2_POS.pos.x = (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH; 
+                           BLACK_KNIGHT_2_POS.pos.y = (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH;
+                           BLACK_KNIGHT_2_POS.piece_rab_name = "b_k_2";
+                           b_k++;
+                        }
+                                                 
+                    }else if(RAB_PIECE == 'B') {
+                        DrawTexture(BLACK_BISHOP, (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH, (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH, WHITE);
+
+                        if(b_b == 0) {
+                           BLACK_BISHOP_1_POS.pos.x = (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH; 
+                           BLACK_BISHOP_1_POS.pos.y = (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH;
+                           BLACK_BISHOP_1_POS.piece_rab_name = "b_b_1";
+                           b_b++;
+                        }else {
+                           BLACK_BISHOP_2_POS.pos.x = (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH; 
+                           BLACK_BISHOP_2_POS.pos.y = (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH;
+                           BLACK_BISHOP_2_POS.piece_rab_name = "b_b_2";
+                           b_b++;
+                        }
+                         
+
+                        
+                    }else if(RAB_PIECE == 'G') {
+                        DrawTexture(BLACK_KING, (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH, (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH, WHITE);
+                        BLACK_KING_POS.pos.x = (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH; 
+                        BLACK_KING_POS.pos.y = (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH;
+                        BLACK_KING_POS.piece_rab_name = "b_k";
+
+                       
+                    }else if(RAB_PIECE == 'Q') {
+                        DrawTexture(BLACK_QUEEN, (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH, (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH, WHITE);
+                        BLACK_QUEEN_POS.pos.x = (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH; 
+                        BLACK_QUEEN_POS.pos.y = (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH;
+                        BLACK_QUEEN_POS.piece_rab_name = "b_q";
+                    }
+                }
+}
+
+
+void RAB_DRAW_PIECES(int XPOS, int YPOS) {
+            if(XPOS == 1 && YPOS == 1) {
+                    DRAW('R', XPOS, YPOS, 0);
+            }else if(XPOS == 1 && YPOS == 2) {
+                    DRAW('K', XPOS, YPOS, 0);
+            }else if(XPOS == 1 && YPOS == 3) {
+                    DRAW('B', XPOS, YPOS, 0);
+            }else if(XPOS == 1 && YPOS == 4) {
+                    DRAW('G', XPOS, YPOS, 0);
+            }else if(XPOS == 1 && YPOS == 5) {
+                    DRAW('Q', XPOS, YPOS, 0);
+            }else if(XPOS == 1 && YPOS == 6) {
+                    DRAW('B', XPOS, YPOS, 0);
+            }else if(XPOS == 1 && YPOS == 7) {
+                    DRAW('K', XPOS, YPOS, 0);
+            }else if(XPOS == 1 && YPOS == 8) {
+                    DRAW('R', XPOS, YPOS, 0);
+            }else if(XPOS == 2) {
+                    DRAW('P', XPOS, YPOS, 0);
+            }
+            
+            // NOW DIN RABB ZOKOMMM THE BLACKK RAB PIECESS
+            else if (XPOS == 7) {
+                    DRAW('P', XPOS, YPOS, 1);
+            }else if(XPOS == 8 && YPOS == 1) {
+                    DRAW('R', XPOS, YPOS, 1);
+            }else if(XPOS == 8 && YPOS == 2) {
+                    DRAW('K', XPOS, YPOS, 1);
+            }else if(XPOS == 8 && YPOS == 3) {
+                    DRAW('B', XPOS, YPOS, 1);
+            }else if(XPOS == 8 && YPOS == 4) {
+                    DRAW('G', XPOS, YPOS, 1);
+            }else if(XPOS == 8 && YPOS == 5) {
+                    DRAW('Q', XPOS, YPOS, 1);
+            }else if(XPOS == 8 && YPOS == 6) {
+                    DRAW('B', XPOS, YPOS, 1);
+            }else if(XPOS == 8 && YPOS == 7) {
+                    DRAW('K', XPOS, YPOS, 1);
+            }else if(XPOS == 8 && YPOS == 8) {
+                    DRAW('R', XPOS, YPOS, 1);
+            }
+
+}
+
+
+void print_positions() {
+    printf("X POS %d\n", WHITE_ROCK_1_POS.pos.x);
+    printf("Y POS %d\n", WHITE_ROCK_1_POS.pos.y);
+
+    printf("X POS %d\n", WHITE_PAWN_1_POS.pos.x);
+    printf("Y POS %d\n", WHITE_PAWN_1_POS.pos.y);
+}
+
+// -------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+
+void CLEAN_RAB_SOUND() {
+  UnloadSound(rs);
+}
+
+
+
+
+void CHECK_RAB_COLLISION(Sound piece_sound, piece CHESS_RAB_BOARD) {
+            Vector2 RAB_MOUSE_POSITION = GetMousePosition();
+            Rectangle p = {(float)CHESS_RAB_BOARD.pos.x, (float)CHESS_RAB_BOARD.pos.y, SQUARE_HEIGHT_AND_WIDTH, SQUARE_HEIGHT_AND_WIDTH};
+            if(CheckCollisionPointRec(RAB_MOUSE_POSITION, p)) {
+              SetMouseCursor(MOUSE_CURSOR_POINTING_HAND);
+              if(IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
+                PlaySound(piece_sound);
+                DrawCircle(800, 800, 7.5, RED);
+              }else if(IsMouseButtonReleased(MOUSE_BUTTON_LEFT)){
+                printf("hi");
+              }
+            }else {
+                SetMouseCursor(MOUSE_CURSOR_DEFAULT); 
+            }
+}
+
+
+
+
+
+int main(int argc, char *argv[]) {
+    InitWindow(HEIGHT_AND_WIDTH, HEIGHT_AND_WIDTH, "CHESS GAMEE");
+    
+    // RAB SOUNDD
+    InitAudioDevice();
+    rs = LoadSound("./SOUND_EFFECTS/freesound_community-ficha-de-ajedrez-34722.wav");
+
+    SetTargetFPS(FPS);
+    
+   WHITE_ROCK = LoadTexture("./DATA/GRAFFITI/wr.png");
+   WHITE_KNIGHT = LoadTexture("./DATA/GRAFFITI/wn.png");
+   WHITE_BISHOP = LoadTexture("./DATA/GRAFFITI/wb.png");
+   WHITE_QUEEN = LoadTexture("./DATA/GRAFFITI/wq.png");
+   WHITE_PAWN = LoadTexture("./DATA/GRAFFITI/wp.png");
+   WHITE_KING = LoadTexture("./DATA/GRAFFITI/wk.png");
+   BLACK_PAWN = LoadTexture("./DATA/GRAFFITI/bp.png");
+   BLACK_ROCK = LoadTexture("./DATA/GRAFFITI/br.png");
+   BLACK_KNIGHT = LoadTexture("./DATA/GRAFFITI/bn.png");
+   BLACK_BISHOP = LoadTexture("./DATA/GRAFFITI/bb.png");
+   BLACK_QUEEN = LoadTexture("./DATA/GRAFFITI/bq.png");
+   BLACK_KING = LoadTexture("./DATA/GRAFFITI/bk.png");
+
+
+
+   printf("THISSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS : %s\n", CHESS_RAB_BOARD[0][0].piece_rab_name);
+   printf("22222222222222222222222222222222222222222222 : %s\n", WHITE_ROCK_1_POS.piece_rab_name);
+   
+   
+   
+    
+
+   while(!WindowShouldClose()) {
+         BeginDrawing();
+         for(int row = 0; row < 8; row++) {
+              for(int column = 0; column < 8; column++) {
+                        if(((row + column)%2)==0) {
+                            DrawRectangle(row*133, column*133, SQUARE_HEIGHT_AND_WIDTH, SQUARE_HEIGHT_AND_WIDTH, GetColor(0xfcd8ddFF));
+                        } else {
+                            DrawRectangle(row*133, column*133, SQUARE_HEIGHT_AND_WIDTH, SQUARE_HEIGHT_AND_WIDTH, GetColor(0xc27489FF));
+                        }
+                    }
+         }
+
+
+         for(int row = 1; row <= 8; row++) {
+                for(int column = 1; column <= 8; column++) {
+                  RAB_DRAW_PIECES(row, column);
+                }
+         }
+
+         CHECK_RAB_COLLISION(rs, WHITE_PAWNS[0]);
+         printf("value 1 : %d\n", WHITE_BISHOP_1_POS.pos.x);
+         printf("VALUE 2 : %d\n", WHITE_KING_POS.pos.x);
+         printf("chess board : %s\n", CHESS_RAB_BOARD[0][0].piece_rab_name);
+        
+         EndDrawing();
+   }
+
+        
+   CLEAN_RAB_TEXTURE();
+   CLEAN_RAB_SOUND();
+   CloseWindow();
+   exit(0);
+}

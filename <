@@ -1,0 +1,738 @@
+#include <stdbool.h>
+#include <stdio.h>
+#include <raylib.h>
+#include <stdlib.h> 
+#include <string.h>
+#include <unistd.h>
+
+#define HEIGHT_AND_WIDTH 1064 
+#define SQUARE_HEIGHT_AND_WIDTH 133
+#define CHESS_BOARD_DIMENSION 8
+#define rows 8
+#define columns 8
+#define FPS 60
+
+bool state = false;
+bool chess_board_rab_drawing_stat = false;
+char buf[255];
+
+// DIN RAB PEICES TEXTURESSS 
+// INSTEAD OF DECLARING THOSE VARIABLES LIKEEE THIS IF WE USE "#define" THE PROGRAM LITERALLY BECOMES A MEMORY BOMBINGGG
+
+
+Texture2D WHITE_ROCK;
+Texture2D WHITE_KNIGHT; 
+Texture2D WHITE_BISHOP; 
+Texture2D WHITE_QUEEN; 
+Texture2D WHITE_PAWN; 
+Texture2D WHITE_KING; 
+
+Texture2D BLACK_PAWN; 
+Texture2D BLACK_ROCK; 
+Texture2D BLACK_KNIGHT; 
+Texture2D BLACK_BISHOP; 
+Texture2D BLACK_QUEEN; 
+Texture2D BLACK_KING; 
+
+
+// DIN RAB SOUND :
+Sound rs;
+
+// DIN RABBBB L PAWN TRACKING VARIABLESS 
+int w_p_t[8];
+int pawn_rab_index;
+
+int b_p_t = 0;
+
+// DIN RABBB YA ZIBII ZOKOMM PRESSING VARIABLES : 
+int p_p_o_n = 0;
+
+typedef struct {
+    int x;
+    int y;
+}piece_pos;
+
+typedef struct{
+    int x;
+    int y;
+}piece_rab_possible_moves; 
+
+
+typedef struct {
+    piece_pos pos;
+    char *piece_rab_name;
+    bool stat;
+    bool CLICKED_RAB_STAT_1;
+    bool CLICKED_RAB_STAT_2;
+    Vector2 POSSIBLE_RAB_MOVES[27];
+    int table_index;
+}piece;
+
+// RAB CHESS BOARDDD 
+piece CHESS_RAB_BOARD[8][8]; 
+
+bool chess_board_iniatlizer_stat = false;
+
+void CLEAN_RAB_TEXTURE() {
+    UnloadTexture(WHITE_ROCK);
+    UnloadTexture(WHITE_KNIGHT);
+    UnloadTexture(WHITE_BISHOP);
+    UnloadTexture(WHITE_QUEEN);
+    UnloadTexture(WHITE_PAWN);
+    UnloadTexture(WHITE_KING);
+
+
+    UnloadTexture(BLACK_ROCK);
+    UnloadTexture(WHITE_KNIGHT);
+    UnloadTexture(WHITE_BISHOP);
+    UnloadTexture(WHITE_QUEEN);
+    UnloadTexture(WHITE_PAWN);
+    UnloadTexture(WHITE_KING);
+}
+
+int w_r = 0;
+int w_k = 0;
+int w_b = 0;
+int w_p = 1;
+
+int b_r = 0;
+int b_k = 0;
+int b_b = 0;
+int b_p = 1;
+
+Vector2 pawnn;
+
+bool k;
+
+
+void DRAW(char RAB_PIECE, int XPOS, int YPOS, int RAB_SIDE, piece CHESS_RAB_BOARD[rows][columns]) {
+                if(RAB_SIDE == 0) {
+                    if(RAB_PIECE == 'R') {
+                        DrawTexture(WHITE_ROCK, (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH, (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH, WHITE);
+                      if(w_r == 0) {
+                          CHESS_RAB_BOARD[0][0].pos.x = (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH; 
+                          CHESS_RAB_BOARD[0][0].pos.y = (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH;
+                          CHESS_RAB_BOARD[0][0].piece_rab_name = "w_r_1";
+                          w_r++;
+                      }else {
+                          CHESS_RAB_BOARD[0][7].pos.x = (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH; 
+                          CHESS_RAB_BOARD[0][7].pos.y = (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH;
+                          CHESS_RAB_BOARD[0][7].piece_rab_name = "w_r_2";
+                          w_r++;
+                      }
+                    }else if(RAB_PIECE == 'K') {
+                        DrawTexture(WHITE_KNIGHT, (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH, (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH, WHITE);
+                        if(w_k == 0)  {
+                             CHESS_RAB_BOARD[0][1].pos.x = (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH; 
+                             CHESS_RAB_BOARD[0][1].pos.y = (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH;
+                             CHESS_RAB_BOARD[0][1].piece_rab_name = "w_k_1";
+                             w_k++;
+                        }else {
+                             CHESS_RAB_BOARD[0][6].pos.x = (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH; 
+                             CHESS_RAB_BOARD[0][6].pos.y = (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH;
+                             CHESS_RAB_BOARD[0][6].piece_rab_name = "w_k_2";
+                             w_k++;
+                        }
+                                              
+                    }else if(RAB_PIECE== 'B') {
+                        DrawTexture(WHITE_BISHOP, (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH, (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH, WHITE);
+                        if(w_b == 0) {
+                            CHESS_RAB_BOARD[0][2].pos.x = (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH; 
+                            CHESS_RAB_BOARD[0][2].pos.y = (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH;
+                            CHESS_RAB_BOARD[0][2].piece_rab_name = "w_b_1";
+                            w_b++;
+                        }else {
+                            CHESS_RAB_BOARD[0][5].pos.x = (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH; 
+                            CHESS_RAB_BOARD[0][5].pos.y = (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH;
+                            CHESS_RAB_BOARD[0][5].piece_rab_name = "w_b_2";
+                            w_b++;
+                        }
+                    }else if(RAB_PIECE== 'G') {
+                        DrawTexture(WHITE_KING, (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH, (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH, WHITE);
+                            CHESS_RAB_BOARD[0][4].pos.x = (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH; 
+                            CHESS_RAB_BOARD[0][4].pos.y = (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH;
+                            CHESS_RAB_BOARD[0][4].piece_rab_name = "w_k";
+                       
+                    }else if(RAB_PIECE== 'Q') {
+                        DrawTexture(WHITE_QUEEN, (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH, (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH, WHITE);
+                        CHESS_RAB_BOARD[0][3].pos.x = (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH; 
+                        CHESS_RAB_BOARD[0][3].pos.y = (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH;
+                        CHESS_RAB_BOARD[0][3].piece_rab_name = "w_q";
+
+                      
+                    }else if (RAB_PIECE == 'P') {
+                        DrawTexture(WHITE_PAWN, (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH, (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH, WHITE);
+                        if(w_p == 1) {
+                            CHESS_RAB_BOARD[1][0].pos.x = (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH; 
+                            CHESS_RAB_BOARD[1][0].pos.y = (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH;
+                            CHESS_RAB_BOARD[1][0].piece_rab_name = "w_p_1";
+                            w_p++;
+                        }else if(w_p == 2) {
+
+                            CHESS_RAB_BOARD[1][1].pos.x = (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH; 
+                            CHESS_RAB_BOARD[1][1].pos.y = (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH;
+                            CHESS_RAB_BOARD[1][1].piece_rab_name = "w_p_2";
+                            w_p++;
+
+                        }else if(w_p == 3) {
+                            CHESS_RAB_BOARD[1][2].pos.x = (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH; 
+                            CHESS_RAB_BOARD[1][2].pos.y = (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH;
+                            CHESS_RAB_BOARD[1][2].piece_rab_name = "w_p_3";
+                            w_p++;
+
+                        }else if(w_p == 4) {
+                            CHESS_RAB_BOARD[1][3].pos.x = (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH; 
+                            CHESS_RAB_BOARD[1][3].pos.y = (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH;
+                            CHESS_RAB_BOARD[1][3].piece_rab_name = "w_p_4";
+
+                            w_p++;
+                            
+                        }else if(w_p == 5) {
+                            CHESS_RAB_BOARD[1][4].pos.x = (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH; 
+                            CHESS_RAB_BOARD[1][4].pos.y = (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH;
+                            CHESS_RAB_BOARD[1][4].piece_rab_name = "w_p_5";
+
+                            w_p++;
+                        }else if(w_p == 6) {
+                            CHESS_RAB_BOARD[1][5].pos.x = (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH; 
+                            CHESS_RAB_BOARD[1][5].pos.y = (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH;
+                            CHESS_RAB_BOARD[1][5].piece_rab_name = "w_p_6";
+
+                            w_p++;
+
+                        }else if(w_p == 7) {
+                            CHESS_RAB_BOARD[1][6].pos.x = (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH; 
+                            CHESS_RAB_BOARD[1][6].pos.y = (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH;
+                            CHESS_RAB_BOARD[1][6].piece_rab_name = "w_p_7";
+
+                            w_p++;
+                        }else if(w_p == 8) {
+                            CHESS_RAB_BOARD[1][7].pos.x = (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH; 
+                            CHESS_RAB_BOARD[1][7].pos.y = (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH;
+                            CHESS_RAB_BOARD[1][7].piece_rab_name = "w_p_8";
+
+                            w_p++;
+                        }
+                    }
+                }else if(RAB_SIDE == 1) {
+                    if(RAB_PIECE == 'P') {
+                        DrawTexture(BLACK_PAWN, (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH, (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH, WHITE);
+                        if(b_p == 1) {
+                            CHESS_RAB_BOARD[6][0].pos.x = (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH; 
+                            CHESS_RAB_BOARD[6][0].pos.y = (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH;
+                            CHESS_RAB_BOARD[6][0].piece_rab_name = "b_p_1";
+
+                            b_p++;
+
+                        }else if(b_p == 2) {
+                            CHESS_RAB_BOARD[6][1].pos.x = (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH; 
+                            CHESS_RAB_BOARD[6][1].pos.y = (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH;
+                            CHESS_RAB_BOARD[6][1].piece_rab_name = "b_p_2";
+
+                            b_p++;
+                        }else if(b_p == 3) {
+                            CHESS_RAB_BOARD[6][2].pos.x = (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH; 
+                            CHESS_RAB_BOARD[6][2].pos.y = (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH;
+                            CHESS_RAB_BOARD[6][2].piece_rab_name = "b_p_3";
+
+                            b_p++;
+
+                        }else if(b_p == 4) {
+                            CHESS_RAB_BOARD[6][3].pos.x = (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH; 
+                            CHESS_RAB_BOARD[6][3].pos.y = (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH;
+                            CHESS_RAB_BOARD[6][3].piece_rab_name = "b_p_4";
+
+                            b_p++;
+
+                        }else if(b_p == 5) {
+                            CHESS_RAB_BOARD[6][4].pos.x = (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH; 
+                            CHESS_RAB_BOARD[6][4].pos.y = (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH;
+                            CHESS_RAB_BOARD[6][4].piece_rab_name = "b_p_5";
+
+                            b_p++;
+
+                        }else if(b_p == 6) {
+                            CHESS_RAB_BOARD[6][5].pos.x = (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH; 
+                            CHESS_RAB_BOARD[6][5].pos.y = (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH;
+                            CHESS_RAB_BOARD[6][5].piece_rab_name = "b_p_6";
+
+                            b_p++;
+
+                        }else if(b_p == 7) {
+                            CHESS_RAB_BOARD[6][6].pos.x = (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH; 
+                            CHESS_RAB_BOARD[6][6].pos.y = (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH;
+                            CHESS_RAB_BOARD[6][6].piece_rab_name = "b_p_7";
+
+                            b_p++;
+
+                        }else if(b_p == 8) {
+                            CHESS_RAB_BOARD[6][7].pos.x = (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH; 
+                            CHESS_RAB_BOARD[6][7].pos.y = (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH;
+                            CHESS_RAB_BOARD[6][7].piece_rab_name = "b_p_8";
+
+                            b_p++;
+
+                        }
+ 
+
+                        
+                    }else if(RAB_PIECE == 'R') {
+                        DrawTexture(BLACK_ROCK, (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH, (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH, WHITE);
+                        if(b_r == 0) {
+                            CHESS_RAB_BOARD[7][0].pos.x = (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH; 
+                            CHESS_RAB_BOARD[7][0].pos.y = (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH;
+                            CHESS_RAB_BOARD[7][0].piece_rab_name = "b_r_1";
+
+                            b_r++;
+                        }else {
+                            CHESS_RAB_BOARD[7][7].pos.x = (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH; 
+                            CHESS_RAB_BOARD[7][7].pos.y = (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH;
+                            CHESS_RAB_BOARD[7][7].piece_rab_name = "b_r_8";
+
+                            b_r++;
+                        }
+
+                    }else if(RAB_PIECE == 'K') {
+                        DrawTexture(BLACK_KNIGHT, (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH, (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH, WHITE);
+                        if(b_k == 0) {
+                           CHESS_RAB_BOARD[7][1].pos.x = (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH; 
+                           CHESS_RAB_BOARD[7][1].pos.y = (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH;
+                           CHESS_RAB_BOARD[7][1].piece_rab_name = "b_k_1";
+
+                           b_k++;
+                        }else {
+                           CHESS_RAB_BOARD[7][6].pos.x = (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH; 
+                           CHESS_RAB_BOARD[7][6].pos.y = (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH;
+                           CHESS_RAB_BOARD[7][6].piece_rab_name = "b_k_2";
+
+                           b_k++;
+                        }
+                                                 
+                    }else if(RAB_PIECE == 'B') {
+                        DrawTexture(BLACK_BISHOP, (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH, (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH, WHITE);
+
+                        if(b_b == 0) {
+                           CHESS_RAB_BOARD[7][2].pos.x = (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH; 
+                           CHESS_RAB_BOARD[7][2].pos.y = (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH;
+                           CHESS_RAB_BOARD[7][2].piece_rab_name = "b_b_1";
+
+                           b_b++;
+                        }else {
+                           CHESS_RAB_BOARD[7][5].pos.x = (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH; 
+                           CHESS_RAB_BOARD[7][5].pos.y = (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH;
+                           CHESS_RAB_BOARD[7][5].piece_rab_name = "b_b_2";
+
+                           b_b++;
+                        }
+                         
+
+                        
+                    }else if(RAB_PIECE == 'G') {
+                        DrawTexture(BLACK_KING, (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH, (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH, WHITE);
+                        CHESS_RAB_BOARD[7][4].pos.x = (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH; 
+                        CHESS_RAB_BOARD[7][4].pos.y = (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH;
+                        CHESS_RAB_BOARD[7][4].piece_rab_name = "b_k";
+
+                       
+                    }else if(RAB_PIECE == 'Q') {
+                        DrawTexture(BLACK_QUEEN, (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH, (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH, WHITE);
+                        CHESS_RAB_BOARD[7][3].pos.x = (YPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH; 
+                        CHESS_RAB_BOARD[7][3].pos.y = (XPOS*SQUARE_HEIGHT_AND_WIDTH)-SQUARE_HEIGHT_AND_WIDTH;
+                        CHESS_RAB_BOARD[7][3].piece_rab_name = "b_q";
+                    }
+                }else if(RAB_SIDE == 10) {
+                    CHESS_RAB_BOARD[XPOS][YPOS].piece_rab_name = "";
+                    CHESS_RAB_BOARD[XPOS][YPOS].pos.x = -1;
+                    CHESS_RAB_BOARD[XPOS][YPOS].pos.y = -1;
+                }
+}
+
+
+
+
+
+void RAB_DRAW_PIECES(int XPOS, int YPOS, piece CHESS_RAB_BOARD[rows][columns]) {
+            if(XPOS == 1 && YPOS == 1) {
+                    DRAW('R', XPOS, YPOS, 0, CHESS_RAB_BOARD);
+            }else if(XPOS == 1 && YPOS == 2) {
+                    DRAW('K', XPOS, YPOS, 0, CHESS_RAB_BOARD);
+            }else if(XPOS == 1 && YPOS == 3) {
+                    DRAW('B', XPOS, YPOS, 0, CHESS_RAB_BOARD);
+            }else if(XPOS == 1 && YPOS == 4) {
+                    DRAW('G', XPOS, YPOS, 0, CHESS_RAB_BOARD);
+            }else if(XPOS == 1 && YPOS == 5) {
+                    DRAW('Q', XPOS, YPOS, 0, CHESS_RAB_BOARD);
+            }else if(XPOS == 1 && YPOS == 6) {
+                    DRAW('B', XPOS, YPOS, 0, CHESS_RAB_BOARD);
+            }else if(XPOS == 1 && YPOS == 7) {
+                    DRAW('K', XPOS, YPOS, 0, CHESS_RAB_BOARD);
+            }else if(XPOS == 1 && YPOS == 8) {
+                    DRAW('R', XPOS, YPOS, 0, CHESS_RAB_BOARD);
+            }else if(XPOS == 2) {
+                    DRAW('P', XPOS, YPOS, 0, CHESS_RAB_BOARD);
+            }
+            
+            // NOW DIN RABB ZOKOMMM THE BLACKK RAB PIECESS
+            else if (XPOS == 7) {
+                    DRAW('P', XPOS, YPOS, 1, CHESS_RAB_BOARD);
+            }else if(XPOS == 8 && YPOS == 1) {
+                    DRAW('R', XPOS, YPOS, 1, CHESS_RAB_BOARD);
+            }else if(XPOS == 8 && YPOS == 2) {
+                    DRAW('K', XPOS, YPOS, 1, CHESS_RAB_BOARD);
+            }else if(XPOS == 8 && YPOS == 3) {
+                    DRAW('B', XPOS, YPOS, 1, CHESS_RAB_BOARD);
+            }else if(XPOS == 8 && YPOS == 4) {
+                    DRAW('G', XPOS, YPOS, 1, CHESS_RAB_BOARD);
+            }else if(XPOS == 8 && YPOS == 5) {
+                    DRAW('Q', XPOS, YPOS, 1, CHESS_RAB_BOARD);
+            }else if(XPOS == 8 && YPOS == 6) {
+                    DRAW('B', XPOS, YPOS, 1, CHESS_RAB_BOARD);
+            }else if(XPOS == 8 && YPOS == 7) {
+                    DRAW('K', XPOS, YPOS, 1, CHESS_RAB_BOARD);
+            }else if(XPOS == 8 && YPOS == 8) {
+                    DRAW('R', XPOS, YPOS, 1, CHESS_RAB_BOARD);
+            }else {
+                DRAW('V', XPOS, YPOS, 10, CHESS_RAB_BOARD);
+            }
+            chess_board_rab_drawing_stat = true;
+}
+
+
+
+// -------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+
+void CLEAN_RAB_SOUND() {
+  UnloadSound(rs);
+}
+
+
+void DRAWING_RAB_ZOKOM_STAT(int k, int g, piece CHESS_RAB_BOARD[rows][rows]) {
+    CHESS_RAB_BOARD[k][g].CLICKED_RAB_STAT_1 = true;
+    CHESS_RAB_BOARD[k][g].CLICKED_RAB_STAT_2 = true;
+    for(int i = 0; i < rows; i++) {
+        for(int j = 0; j < rows; j++) {
+            if(i != k || j != g) {
+                CHESS_RAB_BOARD[i][j].CLICKED_RAB_STAT_1 = false;
+                CHESS_RAB_BOARD[i][j].CLICKED_RAB_STAT_2 = false;
+            }
+        }
+    }
+}
+
+
+
+
+void DRAW_RAB_WHITE_PAWN_MOVES(piece CHESS_RAB_BOARD[rows][rows], piece *piece, int i, int j) {
+  printf("THIS IS THE i+1 : %s\n", CHESS_RAB_BOARD[i+1][j].piece_rab_name);
+  printf("THIS IS : %s\n", CHESS_RAB_BOARD[i+2][j].piece_rab_name);
+  if(strncmp(piece->piece_rab_name, "w_p_", 4) == 0 ) {
+      if (piece->pos.y == SQUARE_HEIGHT_AND_WIDTH && CHESS_RAB_BOARD[i+1][j].piece_rab_name == NULL && strlen(CHESS_RAB_BOARD[i+2][j].piece_rab_name) == 0) {
+          Vector2 p1 = {piece->pos.x, piece->pos.y + SQUARE_HEIGHT_AND_WIDTH};
+          Vector2 p2 = {piece->pos.x + SQUARE_HEIGHT_AND_WIDTH, piece->pos.y + (SQUARE_HEIGHT_AND_WIDTH * 2)};
+          Vector2 RAB_MIDDLE_POINT_1 = {(p1.x + p2.x) / 2, (p1.y + p2.y)/2};
+
+          Vector2 p3 = {p1.x, p1.y + SQUARE_HEIGHT_AND_WIDTH};
+          Vector2 p4 = {p2.x, p2.y + SQUARE_HEIGHT_AND_WIDTH};
+          Vector2 RAB_MIDDLE_POINT_2 = {(p3.x + p4.x)/2, (p3.y + p4.y)/2};
+          DrawCircle(RAB_MIDDLE_POINT_1.x, RAB_MIDDLE_POINT_1.y, 9.2, RED);
+          DrawCircle(RAB_MIDDLE_POINT_2.x, RAB_MIDDLE_POINT_2.y, 9.2, RED);
+
+          piece->POSSIBLE_RAB_MOVES[0] = p1;
+          piece->POSSIBLE_RAB_MOVES[1] = p3;
+          piece->table_index = 2;
+                           
+
+      }else if((CHESS_RAB_BOARD[i+1][j].piece_rab_name == NULL || strlen(CHESS_RAB_BOARD[i+1][j].piece_rab_name) == 0) && ((CHESS_RAB_BOARD[i+1][j+1].piece_rab_name == NULL || strlen(CHESS_RAB_BOARD[i+1][j+1].piece_rab_name) == 0) && (CHESS_RAB_BOARD[i+1][j-1].piece_rab_name == NULL || strlen(CHESS_RAB_BOARD[i+1][j-1].piece_rab_name) == 0))) {
+        piece->table_index = 0;
+        Vector2 p1 = {piece->pos.x, piece->pos.y + SQUARE_HEIGHT_AND_WIDTH};
+        Vector2 p2 = {piece->pos.x + SQUARE_HEIGHT_AND_WIDTH, piece->pos.y + (SQUARE_HEIGHT_AND_WIDTH * 2)};
+        Vector2 RAB_MIDDLE_POINT_1 = {(p1.x + p2.x) / 2, (p1.y + p2.y)/2};
+        DrawCircle(RAB_MIDDLE_POINT_1.x, RAB_MIDDLE_POINT_1.y, 9.2, RED);
+        piece->POSSIBLE_RAB_MOVES[piece->table_index] = p1;
+
+        if(piece->table_index < 27)
+          piece->table_index++;
+        else {
+          printf("ERRORRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR\n");
+          return;
+        }
+
+      }else {
+        return;
+      } 
+  }
+}
+
+
+
+
+
+void DRAW_RAB_BLACK_PAWN_MOVES(piece CHESS_RAB_BOARD[rows][rows], piece *piece, int i, int j) {
+  printf("THIS IS THE i+1 : %s\n", CHESS_RAB_BOARD[i+1][j].piece_rab_name);
+  printf("THIS IS : %s\n", CHESS_RAB_BOARD[i+2][j].piece_rab_name);
+  if(strncmp(piece->piece_rab_name, "w_p_", 4) == 0 ) {
+      if (piece->pos.y == 798 && CHESS_RAB_BOARD[i+1][j].piece_rab_name == NULL && strlen(CHESS_RAB_BOARD[i+2][j].piece_rab_name) == 0) {
+          Vector2 p1 = {piece->pos.x, piece->pos.y + SQUARE_HEIGHT_AND_WIDTH};
+          Vector2 p2 = {piece->pos.x + SQUARE_HEIGHT_AND_WIDTH, piece->pos.y + (SQUARE_HEIGHT_AND_WIDTH * 2)};
+          Vector2 RAB_MIDDLE_POINT_1 = {(p1.x + p2.x) / 2, (p1.y + p2.y)/2};
+
+          Vector2 p3 = {p1.x, p1.y + SQUARE_HEIGHT_AND_WIDTH};
+          Vector2 p4 = {p2.x, p2.y + SQUARE_HEIGHT_AND_WIDTH};
+          Vector2 RAB_MIDDLE_POINT_2 = {(p3.x + p4.x)/2, (p3.y + p4.y)/2};
+          DrawCircle(RAB_MIDDLE_POINT_1.x, RAB_MIDDLE_POINT_1.y, 9.2, RED);
+          DrawCircle(RAB_MIDDLE_POINT_2.x, RAB_MIDDLE_POINT_2.y, 9.2, RED);
+
+          piece->POSSIBLE_RAB_MOVES[0] = p1;
+          piece->POSSIBLE_RAB_MOVES[1] = p3;
+          piece->table_index = 2;
+                           
+
+      }else if((CHESS_RAB_BOARD[i+1][j].piece_rab_name == NULL || strlen(CHESS_RAB_BOARD[i+1][j].piece_rab_name) == 0) && ((CHESS_RAB_BOARD[i+1][j+1].piece_rab_name == NULL || strlen(CHESS_RAB_BOARD[i+1][j+1].piece_rab_name) == 0) && (CHESS_RAB_BOARD[i+1][j-1].piece_rab_name == NULL || strlen(CHESS_RAB_BOARD[i+1][j-1].piece_rab_name) == 0))) {
+        piece->table_index = 0;
+        Vector2 p1 = {piece->pos.x, piece->pos.y + SQUARE_HEIGHT_AND_WIDTH};
+        Vector2 p2 = {piece->pos.x + SQUARE_HEIGHT_AND_WIDTH, piece->pos.y + (SQUARE_HEIGHT_AND_WIDTH * 2)};
+        Vector2 RAB_MIDDLE_POINT_1 = {(p1.x + p2.x) / 2, (p1.y + p2.y)/2};
+        DrawCircle(RAB_MIDDLE_POINT_1.x, RAB_MIDDLE_POINT_1.y, 9.2, RED);
+        piece->POSSIBLE_RAB_MOVES[piece->table_index] = p1;
+
+        if(piece->table_index < 27)
+          piece->table_index++;
+        else {
+          printf("ERRORRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR\n");
+          return;
+        }
+
+      }else {
+        return;
+      } 
+  }   
+    
+}
+
+
+
+void CHECK_RAB_COLLISION(Sound piece_sound, piece CHESS_RAB_BOARD[rows][columns]) {
+            for(int i = 0; i < 8; i++) {
+                for(int j = 0; j < 8; j++) {
+                    piece piece = CHESS_RAB_BOARD[i][j];
+                    Vector2 RAB_MOUSE_POSITION = GetMousePosition();
+                    Rectangle p = {(float)piece.pos.x, (float)piece.pos.y, SQUARE_HEIGHT_AND_WIDTH, SQUARE_HEIGHT_AND_WIDTH};
+                    if(CheckCollisionPointRec(RAB_MOUSE_POSITION, p)) {
+                        SetMouseCursor(MOUSE_CURSOR_POINTING_HAND);
+                        CHESS_RAB_BOARD[i][j].stat = true;
+                        if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+                           DRAWING_RAB_ZOKOM_STAT(i, j, CHESS_RAB_BOARD);
+                           PlaySound(piece_sound);
+                           //if(IsKeyDown(MOUSE_LEFT_BUTTON)) {
+                            //  printf("HIIIIIIIIIIIIII");
+                             // DRAW_RAB_ZOKOM_STAT_2(i, j, CHESS_RAB_BOARD);
+                              //MOVE_RAB_PIECE_PAWN(GetMousePosition(), CHESS_RAB_BOARD, i, j);
+                           //}
+                       }
+                    }else if(IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) {
+                        for(int i = 0; i < 8; i++) {
+                            for(int j = 0; j < 8; j++) {
+                                if(CHESS_RAB_BOARD[i][j].CLICKED_RAB_STAT_2 && CHESS_RAB_BOARD[i][j].CLICKED_RAB_STAT_1) {
+
+                                  Rectangle r = {(float)CHESS_RAB_BOARD[i][j].POSSIBLE_RAB_MOVES[CHESS_RAB_BOARD[i][j].table_index-1].x, (float)CHESS_RAB_BOARD[i][j].POSSIBLE_RAB_MOVES[CHESS_RAB_BOARD[i][j].table_index-1].y, SQUARE_HEIGHT_AND_WIDTH, SQUARE_HEIGHT_AND_WIDTH};
+                                  Rectangle r2 = {(float)CHESS_RAB_BOARD[i][j].POSSIBLE_RAB_MOVES[CHESS_RAB_BOARD[i][j].table_index-2].x, (float)CHESS_RAB_BOARD[i][j].POSSIBLE_RAB_MOVES[CHESS_RAB_BOARD[i][j].table_index-2].y, SQUARE_HEIGHT_AND_WIDTH, SQUARE_HEIGHT_AND_WIDTH};
+
+
+                                  if(CheckCollisionPointRec(GetMousePosition(), r) ) {
+                                      int x = r.y / SQUARE_HEIGHT_AND_WIDTH;
+                                      int y = r.x /SQUARE_HEIGHT_AND_WIDTH;
+
+                                      
+                                      if(strncmp(CHESS_RAB_BOARD[i][j].piece_rab_name, "w_p",3) == 0) { 
+                                        CHESS_RAB_BOARD[x][y].piece_rab_name = CHESS_RAB_BOARD[i][j].piece_rab_name;
+                                        CHESS_RAB_BOARD[x][y].pos.x = y*SQUARE_HEIGHT_AND_WIDTH;
+                                        CHESS_RAB_BOARD[x][y].pos.y = x*SQUARE_HEIGHT_AND_WIDTH;
+                                      }
+                                      CHESS_RAB_BOARD[i][j].piece_rab_name = "";
+
+
+                                  }else if(CheckCollisionPointRec(GetMousePosition(), r2)) {
+                                      int x = r2.y / SQUARE_HEIGHT_AND_WIDTH;
+                                      int y = r2.x /SQUARE_HEIGHT_AND_WIDTH;
+
+                                      
+                                      if(strncmp(CHESS_RAB_BOARD[i][j].piece_rab_name, "w_p",3) == 0) { 
+                                        CHESS_RAB_BOARD[x][y].piece_rab_name = CHESS_RAB_BOARD[i][j].piece_rab_name;
+                                        CHESS_RAB_BOARD[x][y].pos.x = y*SQUARE_HEIGHT_AND_WIDTH;
+                                        CHESS_RAB_BOARD[x][y].pos.y = x*SQUARE_HEIGHT_AND_WIDTH;
+                                      }
+                                      CHESS_RAB_BOARD[i][j].piece_rab_name = "";
+
+                                  }
+                                }
+                            }
+                        }
+                    }
+                    else {
+                        CHESS_RAB_BOARD[i][j].stat = false;
+                        bool cursor_stat = false;
+
+                        for(int k = 0; k < 8; k++) {
+                            for(int g = 0; g < 8; g++) {
+                                if(CHESS_RAB_BOARD[k][g].stat) {
+                                    cursor_stat = true;
+                                    break;
+                                }
+                           }
+                        }
+                        if(cursor_stat == false){
+                          SetMouseCursor(MOUSE_CURSOR_DEFAULT);
+                        }
+                    }
+                }
+            }
+}
+
+
+void RAB_DRAW_CHESS_BOARD_FROM_MATRIX(piece CHESS_RAB_BOARD[rows][rows]) {
+      for(int i = 0; i < 8; i++) {
+          for(int j = 0; j < 8; j++) {
+              if (CHESS_RAB_BOARD[i][j].piece_rab_name == NULL || CHESS_RAB_BOARD[i][j].piece_rab_name[0] == '\0') {
+                 continue; 
+              }
+
+              if(strncmp(CHESS_RAB_BOARD[i][j].piece_rab_name, "w_p", 3) == 0) {
+                      DrawTexture(WHITE_PAWN, (j*SQUARE_HEIGHT_AND_WIDTH), (i*SQUARE_HEIGHT_AND_WIDTH), WHITE);
+              }else if(strncmp(CHESS_RAB_BOARD[i][j].piece_rab_name, "w_r", 3) == 0) {
+                      DrawTexture(WHITE_ROCK, (j*SQUARE_HEIGHT_AND_WIDTH), (i*SQUARE_HEIGHT_AND_WIDTH), WHITE);
+
+              }else if(strncmp(CHESS_RAB_BOARD[i][j].piece_rab_name, "w_b", 3) == 0) {
+                      DrawTexture(WHITE_BISHOP, (j*SQUARE_HEIGHT_AND_WIDTH), (i*SQUARE_HEIGHT_AND_WIDTH), WHITE);
+
+              }else if(strncmp(CHESS_RAB_BOARD[i][j].piece_rab_name, "w_k_", 4) == 0) {
+                      DrawTexture(WHITE_KNIGHT, (j*SQUARE_HEIGHT_AND_WIDTH), (i*SQUARE_HEIGHT_AND_WIDTH), WHITE);
+
+              }else if(strcmp(CHESS_RAB_BOARD[i][j].piece_rab_name, "w_k") == 0) {
+                      DrawTexture(WHITE_KING, (j*SQUARE_HEIGHT_AND_WIDTH), (i*SQUARE_HEIGHT_AND_WIDTH), WHITE);
+
+              }else if(strcmp(CHESS_RAB_BOARD[i][j].piece_rab_name, "w_q") == 0)  {
+                      DrawTexture(WHITE_QUEEN, (j*SQUARE_HEIGHT_AND_WIDTH), (i*SQUARE_HEIGHT_AND_WIDTH), WHITE);
+
+              }else if(strcmp(CHESS_RAB_BOARD[i][j].piece_rab_name, "b_k") == 0) {
+                      DrawTexture(BLACK_KING, (j*SQUARE_HEIGHT_AND_WIDTH), (i*SQUARE_HEIGHT_AND_WIDTH), WHITE);
+
+              }else if(strncmp(CHESS_RAB_BOARD[i][j].piece_rab_name, "b_p", 3) == 0) {
+                      DrawTexture(BLACK_PAWN, (j*SQUARE_HEIGHT_AND_WIDTH), (i*SQUARE_HEIGHT_AND_WIDTH), WHITE);
+
+              }else if(strcmp(CHESS_RAB_BOARD[i][j].piece_rab_name, "b_q") == 0) {
+                      DrawTexture(BLACK_QUEEN, (j*SQUARE_HEIGHT_AND_WIDTH), (i*SQUARE_HEIGHT_AND_WIDTH), WHITE);
+
+              }else if(strncmp(CHESS_RAB_BOARD[i][j].piece_rab_name, "b_b", 3) == 0) {
+                      DrawTexture(BLACK_BISHOP, (j*SQUARE_HEIGHT_AND_WIDTH), (i*SQUARE_HEIGHT_AND_WIDTH), WHITE);
+
+              }else if(strncmp(CHESS_RAB_BOARD[i][j].piece_rab_name, "b_r", 3) == 0) {
+                      DrawTexture(BLACK_ROCK, (j*SQUARE_HEIGHT_AND_WIDTH), (i*SQUARE_HEIGHT_AND_WIDTH), WHITE);
+
+              }else if(strncmp(CHESS_RAB_BOARD[i][j].piece_rab_name, "b_k_", 4) == 0) {
+                      DrawTexture(BLACK_KNIGHT, (j*SQUARE_HEIGHT_AND_WIDTH), (i*SQUARE_HEIGHT_AND_WIDTH), WHITE);
+
+              }
+          }
+      }
+}
+
+
+int main(int argc, char *argv[]) {
+    InitWindow(HEIGHT_AND_WIDTH, HEIGHT_AND_WIDTH, "CHESS GAMEE");
+
+    piece CHESS_RAB_BOARD[8][8] = {
+     {},
+     {},
+     {},
+     {},
+     {},
+     {},
+     {},
+     {},
+   };
+
+    
+   // RAB SOUNDD
+   InitAudioDevice();
+   rs = LoadSound("./SOUND_EFFECTS/freesound_community-ficha-de-ajedrez-34722.wav");
+
+   SetTargetFPS(FPS);
+    
+   WHITE_ROCK = LoadTexture("./DATA/GRAFFITI/wr.png");
+   WHITE_KNIGHT = LoadTexture("./DATA/GRAFFITI/wn.png");
+   WHITE_BISHOP = LoadTexture("./DATA/GRAFFITI/wb.png");
+   WHITE_QUEEN = LoadTexture("./DATA/GRAFFITI/wq.png");
+   WHITE_PAWN = LoadTexture("./DATA/GRAFFITI/wp.png");
+   WHITE_KING = LoadTexture("./DATA/GRAFFITI/wk.png");
+   BLACK_PAWN = LoadTexture("./DATA/GRAFFITI/bp.png");
+   BLACK_ROCK = LoadTexture("./DATA/GRAFFITI/br.png");
+   BLACK_KNIGHT = LoadTexture("./DATA/GRAFFITI/bn.png");
+   BLACK_BISHOP = LoadTexture("./DATA/GRAFFITI/bb.png");
+   BLACK_QUEEN = LoadTexture("./DATA/GRAFFITI/bq.png");
+   BLACK_KING = LoadTexture("./DATA/GRAFFITI/bk.png");
+
+  
+   
+    
+
+  while(!WindowShouldClose()) {
+         BeginDrawing();
+
+         for(int row = 0; row < 8; row++) {
+              for(int column = 0; column < 8; column++) {
+                        if(((row + column)%2)==0) {
+                            DrawRectangle(row*133, column*133, SQUARE_HEIGHT_AND_WIDTH, SQUARE_HEIGHT_AND_WIDTH, GetColor(0xfcd8ddFF));
+                        } else {
+                            DrawRectangle(row*133, column*133, SQUARE_HEIGHT_AND_WIDTH, SQUARE_HEIGHT_AND_WIDTH, GetColor(0xc27489FF));
+                        }
+              }
+         }
+
+
+         if(chess_board_rab_drawing_stat == false) {
+           for(int row = 1; row <= 8; row++) {
+                for(int column = 1; column <= 8; column++) {
+                    RAB_DRAW_PIECES(row, column, CHESS_RAB_BOARD);
+                }
+            }
+         }else {
+            RAB_DRAW_CHESS_BOARD_FROM_MATRIX(CHESS_RAB_BOARD);
+         }
+         CHESS_RAB_BOARD[3][2].piece_rab_name = "b_p";
+
+        CHECK_RAB_COLLISION(rs, CHESS_RAB_BOARD);
+
+         for(int i = 0; i < rows; i++) {
+            for(int j = 0; j < rows; j++) {
+                if(CHESS_RAB_BOARD[i][j].CLICKED_RAB_STAT_1) {
+                    if(strncmp(CHESS_RAB_BOARD[i][j].piece_rab_name, "w_p_", 4) == 0) {
+                        DRAW_RAB_WHITE_PAWN_MOVES(CHESS_RAB_BOARD, &CHESS_RAB_BOARD[i][j], i, j);
+                    }else if(strncmp(CHESS_RAB_BOARD[i][j].piece_rab_name, "b_p", 4) == 0) {
+                        continue;
+                    }
+                }
+                
+            }
+         }
+         //         THE PRINTING FUNCTION : 
+//         for(int i = 0; i < rows; i++) {
+            //for(int j = 0; j < rows; j++) {
+              //  printf("THIS IS THE PIECE NAME : %s\n", CHESS_RAB_BOARD[i][j].piece_rab_name);
+             //   printf("THIS IS THE FUCKING X : %d AND Y :  %d\n", i, j);
+            //    printf("---------------------------------------------------------------------------------------------------------------------------\n");
+           // }
+         //}
+
+
+         
+         EndDrawing();
+  }
+
+        
+   CLEAN_RAB_TEXTURE();
+   CLEAN_RAB_SOUND();
+   CloseWindow();
+   exit(0);
+}
