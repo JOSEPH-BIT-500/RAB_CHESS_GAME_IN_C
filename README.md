@@ -16,6 +16,6 @@ https://github.com/user-attachments/assets/03e3f126-6c2e-4c94-8033-095f916a38d7
 
 https://github.com/user-attachments/assets/b91405aa-a11c-4a58-b146-2b15bd050fd6
 
-## TO-DO : 
-  -[] MERGE THE STOCK FISH CHESS ENGINE INTO MY GAME
-  -[] MAKE IT ONLINE USING SOCKETS IN C
+## TO-DO
+- [ ] MERGE THE STOCKFISH CHESS ENGINE INTO MY GAME
+- [ ] MAKE IT ONLINE USING SOCKETS IN C
