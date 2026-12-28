@@ -413,7 +413,6 @@ void RAB_DRAW_PIECES(int XPOS, int YPOS, piece CHESS_RAB_BOARD[rows][columns]) {
 
 
 
-// -------------------------------------------------------------------------------------------------------------------------------------------------
 
 
 
@@ -435,8 +434,9 @@ void DRAWING_RAB_ZOKOM_STAT(int k, int g, piece CHESS_RAB_BOARD[rows][rows], pie
     }
 }
 
+// LAST DIN RAB ZOKOM TRY YNA3INN DIN RAB ZOKOMM L EN PASSANT : 
 
-// LAST DIN RAB TRY : 
+
 
 void WHITE_PAWN_DIN_RAB_EN_PASSANT(piece CHESS_RAB_BOARD[rows][rows]) {
     for(int i = 0; i < rows; i++) {
@@ -444,18 +444,12 @@ void WHITE_PAWN_DIN_RAB_EN_PASSANT(piece CHESS_RAB_BOARD[rows][rows]) {
             if(i == 4) {
                 if(CHESS_RAB_BOARD[i][j].piece_rab_name != NULL && strlen(CHESS_RAB_BOARD[i][j].piece_rab_name) != 0) {
                     if(strncmp(CHESS_RAB_BOARD[i][j].piece_rab_name, "w_p", 3) == 0) {
-                        if((CHESS_RAB_BOARD[i+2][j+1].piece_rab_name != NULL || strlen(CHESS_RAB_BOARD[i+2][j+1].piece_rab_name) != 0) && 
-                            (CHESS_RAB_BOARD[i+2][j-1].piece_rab_name != NULL || strlen(CHESS_RAB_BOARD[i+2][j-1].piece_rab_name) != 0) 
-                          ) {
-                            if(strncmp(CHESS_RAB_BOARD[i+2][j+1].piece_rab_name, "b_p", 3) == 0 && strncmp(CHESS_RAB_BOARD[i+2][j-1].piece_rab_name, "b_p", 3) == 0) {
-                                CHESS_RAB_BOARD[i+1][j+1].din_rab_en_passant_rab_counter = 1;
-                                CHESS_RAB_BOARD[i+1][j-1].din_rab_en_passant_rab_counter = 1;
-                            }else if(strncmp(CHESS_RAB_BOARD[i+2][j+1].piece_rab_name, "b_p", 3) == 0) {
-                                CHESS_RAB_BOARD[i+1][j+1].din_rab_en_passant_rab_counter = 1;
-                            }else if(strncmp(CHESS_RAB_BOARD[i+2][j-1].piece_rab_name, "b_p", 3) == 0) {
-                                CHESS_RAB_BOARD[i+1][j-1].din_rab_en_passant_rab_counter = 1;
-                            }
-                        } 
+                        if(j < 7 && CHESS_RAB_BOARD[i+2][j+1].piece_rab_name != NULL && strncmp(CHESS_RAB_BOARD[i+2][j+1].piece_rab_name, "b_p", 3) == 0) {
+                            CHESS_RAB_BOARD[i+1][j+1].din_rab_en_passant_rab_counter = 1;
+                        }
+                        if(j > 0 && CHESS_RAB_BOARD[i+2][j-1].piece_rab_name != NULL && strncmp(CHESS_RAB_BOARD[i+2][j-1].piece_rab_name, "b_p", 3) == 0) {
+                            CHESS_RAB_BOARD[i+1][j-1].din_rab_en_passant_rab_counter = 1;
+                        }
                     }
                 }
             }
@@ -467,12 +461,10 @@ void WHITE_PAWN_DIN_RAB_EN_PASSANT(piece CHESS_RAB_BOARD[rows][rows]) {
             if(i == 4) {
                 if(CHESS_RAB_BOARD[i][j].piece_rab_name != NULL && strlen(CHESS_RAB_BOARD[i][j].piece_rab_name) != 0) {
                     if(strncmp(CHESS_RAB_BOARD[i][j].piece_rab_name, "w_p", 3) == 0) {
-
-                        if((CHESS_RAB_BOARD[i][j+1].piece_rab_name != NULL && strlen(CHESS_RAB_BOARD[i][j+1].piece_rab_name) != 0) && (strncmp(CHESS_RAB_BOARD[i][j+1].piece_rab_name, "b_p", 3) == 0) && CHESS_RAB_BOARD[i+1][j+1].din_rab_en_passant_rab_counter == 1) {
-                                CHESS_RAB_BOARD[i+1][j+1].din_rab_en_passant_rab_counter = 2;
+                        if(j < 7 && CHESS_RAB_BOARD[i][j+1].piece_rab_name != NULL && strncmp(CHESS_RAB_BOARD[i][j+1].piece_rab_name, "b_p", 3) == 0 && CHESS_RAB_BOARD[i+1][j+1].din_rab_en_passant_rab_counter == 1) {
+                            CHESS_RAB_BOARD[i+1][j+1].din_rab_en_passant_rab_counter = 2;
                         }
-                       
-                        else if((CHESS_RAB_BOARD[i][j-1].piece_rab_name != NULL && strlen(CHESS_RAB_BOARD[i][j-1].piece_rab_name) != 0) && (strncmp(CHESS_RAB_BOARD[i][j-1].piece_rab_name, "b_p", 3) == 0) && CHESS_RAB_BOARD[i+1][j-1].din_rab_en_passant_rab_counter == 1) {
+                        if(j > 0 && CHESS_RAB_BOARD[i][j-1].piece_rab_name != NULL && strncmp(CHESS_RAB_BOARD[i][j-1].piece_rab_name, "b_p", 3) == 0 && CHESS_RAB_BOARD[i+1][j-1].din_rab_en_passant_rab_counter == 1) {
                             CHESS_RAB_BOARD[i+1][j-1].din_rab_en_passant_rab_counter = 2;
                         }
                     }
@@ -481,48 +473,34 @@ void WHITE_PAWN_DIN_RAB_EN_PASSANT(piece CHESS_RAB_BOARD[rows][rows]) {
         }
     }
 
-  for(int i = 0; i < rows; i++) {
-      for(int j = 0; j < rows; j++) {
-          if(i == 4) {
-              if(role == 1) {
-                  if(CHESS_RAB_BOARD[i][j].piece_rab_name != NULL && strlen(CHESS_RAB_BOARD[i][j].piece_rab_name) != 0) {
-                      if(strncmp(CHESS_RAB_BOARD[i][j].piece_rab_name, "w_p", 3) == 0) {
-                          if((CHESS_RAB_BOARD[i][j+1].piece_rab_name != NULL && strlen(CHESS_RAB_BOARD[i][j+1].piece_rab_name) != 0) && (strncmp(CHESS_RAB_BOARD[i][j+1].piece_rab_name, "b_p", 3) == 0) && CHESS_RAB_BOARD[i+1][j+1].din_rab_en_passant_rab_counter == 2) {
-                              CHESS_RAB_BOARD[i+1][j+1].din_rab_en_passant_rab_counter = 0;
-                          }else if((CHESS_RAB_BOARD[i][j-1].piece_rab_name != NULL && strlen(CHESS_RAB_BOARD[i][j-1].piece_rab_name) != 0) && (strncmp(CHESS_RAB_BOARD[i][j-1].piece_rab_name, "b_p", 3) == 0) && CHESS_RAB_BOARD[i+1][j-1].din_rab_en_passant_rab_counter == 2) {
-                              CHESS_RAB_BOARD[i+1][j-1].din_rab_en_passant_rab_counter = 0;
-                          }
-                      }
-                  }
-              }
-          }
-      }
-  }
+    for(int i = 0; i < rows; i++) {
+        for(int j = 0; j < rows; j++) {
+            if(i == 4 && role == 1) {
+                if(CHESS_RAB_BOARD[i][j].piece_rab_name != NULL && strncmp(CHESS_RAB_BOARD[i][j].piece_rab_name, "w_p", 3) == 0) {
+                    if(j < 7 && CHESS_RAB_BOARD[i+1][j+1].din_rab_en_passant_rab_counter == 2) {
+                        CHESS_RAB_BOARD[i+1][j+1].din_rab_en_passant_rab_counter = 0;
+                    }
+                    if(j > 0 && CHESS_RAB_BOARD[i+1][j-1].din_rab_en_passant_rab_counter == 2) {
+                        CHESS_RAB_BOARD[i+1][j-1].din_rab_en_passant_rab_counter = 0;
+                    }
+                }
+            }
+        }
+    }
 }
 
 
 void BLACK_PAWN_DIN_RAB_EN_PASSANT(piece CHESS_RAB_BOARD[rows][rows]) {
+
     for(int i = 0; i < rows; i++) {
         for(int j = 0; j < rows; j++) {
             if(i == 3) {
-                if(CHESS_RAB_BOARD[i][j].piece_rab_name != NULL) {
-                    if(strncmp(CHESS_RAB_BOARD[i][j].piece_rab_name, "b_p", 3) == 0) {
-                        if(((j < 7) ? (CHESS_RAB_BOARD[i-2][j+1].piece_rab_name != NULL && strlen(CHESS_RAB_BOARD[i-2][j+1].piece_rab_name) != 0) : (true)) &&
-                            ((j > 0) ? (CHESS_RAB_BOARD[i-2][j-1].piece_rab_name != NULL && strlen(CHESS_RAB_BOARD[i-2][j-1].piece_rab_name) != 0) : (true))
-                            ) {
-                            if((j+1) < rows) {
-                                
-                              if(strncmp(CHESS_RAB_BOARD[i-2][j+1].piece_rab_name, "w_p", 3) == 0 && strncmp(CHESS_RAB_BOARD[i-2][j-1].piece_rab_name, "w_p", 3) == 0) {
-                                CHESS_RAB_BOARD[i-1][j+1].din_rab_en_passant_rab_counter = 1;
-                                CHESS_RAB_BOARD[i-1][j-1].din_rab_en_passant_rab_counter = 1;
-                              }else if((j < 7) ? (strncmp(CHESS_RAB_BOARD[i-2][j+1].piece_rab_name, "w_p", 3) == 0) : (false)) {
-                                CHESS_RAB_BOARD[i-1][j+1].din_rab_en_passant_rab_counter = 1;
-                              }else if((j > 0) ? (strncmp(CHESS_RAB_BOARD[i-2][j-1].piece_rab_name, "w_p", 3) == 0) : (false)) {
-                                printf("FIRSTTT\n");
-                                CHESS_RAB_BOARD[i-1][j-1].din_rab_en_passant_rab_counter = 1;
-                              }
-                            }
-                        }
+                if(CHESS_RAB_BOARD[i][j].piece_rab_name != NULL && strncmp(CHESS_RAB_BOARD[i][j].piece_rab_name, "b_p", 3) == 0) {
+                    if(j < 7 && CHESS_RAB_BOARD[i-2][j+1].piece_rab_name != NULL && strncmp(CHESS_RAB_BOARD[i-2][j+1].piece_rab_name, "w_p", 3) == 0) {
+                        CHESS_RAB_BOARD[i-1][j+1].din_rab_en_passant_rab_counter = 1;
+                    }
+                    if(j > 0 && CHESS_RAB_BOARD[i-2][j-1].piece_rab_name != NULL && strncmp(CHESS_RAB_BOARD[i-2][j-1].piece_rab_name, "w_p", 3) == 0) {
+                        CHESS_RAB_BOARD[i-1][j-1].din_rab_en_passant_rab_counter = 1;
                     }
                 }
             }
@@ -532,23 +510,12 @@ void BLACK_PAWN_DIN_RAB_EN_PASSANT(piece CHESS_RAB_BOARD[rows][rows]) {
     for(int i = 0; i < rows; i++) {
         for(int j = 0; j < rows; j++) {
             if(i == 3) {
-                if(CHESS_RAB_BOARD[i][j].piece_rab_name != NULL) {
-
-                    if(strncmp(CHESS_RAB_BOARD[i][j].piece_rab_name, "b_p", 3) == 0) {
-                        if((CHESS_RAB_BOARD[i][j+1].piece_rab_name != NULL && strlen(CHESS_RAB_BOARD[i][j+1].piece_rab_name) != 0) && (
-                                ((CHESS_RAB_BOARD[i][j+1].piece_rab_name != NULL) ? (strncmp(CHESS_RAB_BOARD[i][j+1].piece_rab_name, "w_p", 3) == 0) : (false))) 
-                                && CHESS_RAB_BOARD[i-1][j+1].din_rab_en_passant_rab_counter == 1) {
-                                CHESS_RAB_BOARD[i-1][j+1].din_rab_en_passant_rab_counter = 2;
-                        }
-                       
-                        else if((CHESS_RAB_BOARD[i][j-1].piece_rab_name != NULL && (CHESS_RAB_BOARD[i][j-1].piece_rab_name != NULL) ? (strlen(CHESS_RAB_BOARD[i][j-1].piece_rab_name) != 0) : (false)) && 
-                            ((CHESS_RAB_BOARD[i][j-1].piece_rab_name != NULL) ? (strncmp(CHESS_RAB_BOARD[i][j-1].piece_rab_name, "w_p", 3) == 0) : (false)) && 
-                            CHESS_RAB_BOARD[i-1][j-1].din_rab_en_passant_rab_counter == 1) {
-
-
-                            CHESS_RAB_BOARD[i-1][j-1].din_rab_en_passant_rab_counter = 2;
-
-                        }
+                if(CHESS_RAB_BOARD[i][j].piece_rab_name != NULL && strncmp(CHESS_RAB_BOARD[i][j].piece_rab_name, "b_p", 3) == 0) {
+                    if(j < 7 && CHESS_RAB_BOARD[i][j+1].piece_rab_name != NULL && strncmp(CHESS_RAB_BOARD[i][j+1].piece_rab_name, "w_p", 3) == 0 && CHESS_RAB_BOARD[i-1][j+1].din_rab_en_passant_rab_counter == 1) {
+                        CHESS_RAB_BOARD[i-1][j+1].din_rab_en_passant_rab_counter = 2;
+                    }
+                    if(j > 0 && CHESS_RAB_BOARD[i][j-1].piece_rab_name != NULL && strncmp(CHESS_RAB_BOARD[i][j-1].piece_rab_name, "w_p", 3) == 0 && CHESS_RAB_BOARD[i-1][j-1].din_rab_en_passant_rab_counter == 1) {
+                        CHESS_RAB_BOARD[i-1][j-1].din_rab_en_passant_rab_counter = 2;
                     }
                 }
             }
@@ -556,22 +523,19 @@ void BLACK_PAWN_DIN_RAB_EN_PASSANT(piece CHESS_RAB_BOARD[rows][rows]) {
     }
 
     for(int i = 0; i < rows; i++) {
-      for(int j = 0; j < rows; j++) {
-          if(i == 3) {
-              if(role == 0) {
-                  if(CHESS_RAB_BOARD[i][j].piece_rab_name != NULL) {
-                      if(strncmp(CHESS_RAB_BOARD[i][j].piece_rab_name, "b_p", 3) == 0) {
-                          if((CHESS_RAB_BOARD[i][j+1].piece_rab_name != NULL && strlen(CHESS_RAB_BOARD[i][j+1].piece_rab_name) != 0) && (strncmp(CHESS_RAB_BOARD[i][j+1].piece_rab_name, "w_p", 3) == 0) && CHESS_RAB_BOARD[i-1][j+1].din_rab_en_passant_rab_counter == 2) {
-                              CHESS_RAB_BOARD[i-1][j+1].din_rab_en_passant_rab_counter = 0;
-                          }else if((CHESS_RAB_BOARD[i][j-1].piece_rab_name != NULL && (CHESS_RAB_BOARD[i][j-1].piece_rab_name != NULL) ? (strlen(CHESS_RAB_BOARD[i][j-1].piece_rab_name) != 0) && (strncmp(CHESS_RAB_BOARD[i][j-1].piece_rab_name, "w_p", 3) == 0) : (false)) && CHESS_RAB_BOARD[i-1][j-1].din_rab_en_passant_rab_counter == 2) {
-                              CHESS_RAB_BOARD[i-1][j-1].din_rab_en_passant_rab_counter = 0;
-                          }
-                      }
-                  }
-              }
-          }
-      }
-  }
+        for(int j = 0; j < rows; j++) {
+            if(i == 3 && role == 0) {
+                if(CHESS_RAB_BOARD[i][j].piece_rab_name != NULL && strncmp(CHESS_RAB_BOARD[i][j].piece_rab_name, "b_p", 3) == 0) {
+                    if(j < 7 && CHESS_RAB_BOARD[i-1][j+1].din_rab_en_passant_rab_counter == 2) {
+                        CHESS_RAB_BOARD[i-1][j+1].din_rab_en_passant_rab_counter = 0;
+                    }
+                    if(j > 0 && CHESS_RAB_BOARD[i-1][j-1].din_rab_en_passant_rab_counter == 2) {
+                        CHESS_RAB_BOARD[i-1][j-1].din_rab_en_passant_rab_counter = 0;
+                    }
+                }
+            }
+        }
+    }
 }
 
 int DIN_RAB_THEME(void) {
@@ -746,6 +710,8 @@ int SHOW_DIN_RAB_PAWN_ZOKOM_PROMOTION(void) {
 //
 // IT'S DIN RABBBBB WORKING AS INTENDED 
 void DRAW_RAB_WHITE_PAWN_MOVES(piece CHESS_RAB_BOARD[rows][rows], piece *piece, int i, int j, int mode) {
+  memset(piece->POSSIBLE_RAB_MOVES, 0, sizeof(piece->POSSIBLE_RAB_MOVES));
+  if(role == 1) return;
   if(strncmp(piece->piece_rab_name, "w_p_", 4) == 0 ) {
     
       // FIRST RAB MOVE
@@ -875,13 +841,7 @@ void DRAW_RAB_WHITE_PAWN_MOVES(piece CHESS_RAB_BOARD[rows][rows], piece *piece, 
         }
 
 
-
-        if(piece->table_index < 27)
-          piece->table_index++;
-        else {
-          printf("ERRORRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR\n");
-          return;
-        }
+        
 
       }
 
@@ -1343,6 +1303,7 @@ void DRAW_RAB_KNIGHT_MOVES(piece CHESS_RAB_BOARD[rows][rows], piece *piece, int 
                         Vector2 RAB_MIDDLE_POINT_1 = {(p1.x + p2.x) / 2, (p1.y + p2.y)/2};
 
                         if(strlen(CHESS_RAB_BOARD[i-2][j+1].piece_rab_name) == 0) {
+                          if(mode == 0)
                             DrawCircle(RAB_MIDDLE_POINT_1.x, RAB_MIDDLE_POINT_1.y, 9.2, RED);
                         }else if(strncmp(CHESS_RAB_BOARD[i-2][j+1].piece_rab_name, strncmp(CHESS_RAB_BOARD[i][j].piece_rab_name, "w_", 2) == 0 ? ("b_") : ("w_"), 2) == 0) {
                           if(mode == 0)
@@ -1490,8 +1451,10 @@ void DRAW_RAB_BISHOP_MOVES(piece CHESS_RAB_BOARD[rows][rows], piece *piece, int 
                    if(indicator == 1) break;
 
                    Vector2 RAB_MIDDLE_POINT = {(v.x + v2.x) /2, (v.y + v2.y) / 2};
-                   if(CHESS_RAB_BOARD[row-1][column+1].piece_rab_name == NULL || strlen(CHESS_RAB_BOARD[row-1][column+1].piece_rab_name) == 0) 
+                   if(CHESS_RAB_BOARD[row-1][column+1].piece_rab_name == NULL || strlen(CHESS_RAB_BOARD[row-1][column+1].piece_rab_name) == 0) {
+                      if(mode == 0) 
                        DrawCircle(RAB_MIDDLE_POINT.x, RAB_MIDDLE_POINT.y, 9.2, RED);
+                   }
                    else if(strlen(CHESS_RAB_BOARD[row-1][column+1].piece_rab_name)  != 0)
                           if(((strncmp(CHESS_RAB_BOARD[i][j].piece_rab_name, "b_", 2) == 0) && (strncmp(CHESS_RAB_BOARD[row-1][column+1].piece_rab_name, "w_", 2) == 0)) || ((strncmp(CHESS_RAB_BOARD[i][j].piece_rab_name, "w_", 2) == 0) && (strncmp(CHESS_RAB_BOARD[row-1][column+1].piece_rab_name, "b_", 2) == 0))) {
                               
@@ -1533,8 +1496,12 @@ void DRAW_RAB_BISHOP_MOVES(piece CHESS_RAB_BOARD[rows][rows], piece *piece, int 
 
                  
                 Vector2 RAB_MIDDLE_POINT = {(v.x + v2.x) / 2, (v.y + v2.y) / 2};
-                if(CHESS_RAB_BOARD[row+1][column-1].piece_rab_name == NULL || strlen(CHESS_RAB_BOARD[row+1][column-1].piece_rab_name) == 0) 
+                if(CHESS_RAB_BOARD[row+1][column-1].piece_rab_name == NULL || strlen(CHESS_RAB_BOARD[row+1][column-1].piece_rab_name) == 0) {
+                    if(mode == 0)
                        DrawCircle(RAB_MIDDLE_POINT.x, RAB_MIDDLE_POINT.y, 9.2, RED);
+
+
+                } 
                 else if(strlen(CHESS_RAB_BOARD[row+1][column-1].piece_rab_name)  != 0)
                           if(((strncmp(CHESS_RAB_BOARD[i][j].piece_rab_name, "b_", 2) == 0) && (strncmp(CHESS_RAB_BOARD[row+1][column-1].piece_rab_name, "w_", 2) == 0)) || ((strncmp(CHESS_RAB_BOARD[i][j].piece_rab_name, "w_", 2) == 0) && (strncmp(CHESS_RAB_BOARD[row+1][column-1].piece_rab_name, "b_", 2) == 0))) {
                               
@@ -1579,8 +1546,10 @@ void DRAW_RAB_BISHOP_MOVES(piece CHESS_RAB_BOARD[rows][rows], piece *piece, int 
 
                  
                 Vector2 RAB_MIDDLE_POINT = {(v.x + v2.x) / 2, (v.y + v2.y) / 2};
-                if(CHESS_RAB_BOARD[row-1][column-1].piece_rab_name == NULL || strlen(CHESS_RAB_BOARD[row-1][column-1].piece_rab_name) == 0) 
+                if(CHESS_RAB_BOARD[row-1][column-1].piece_rab_name == NULL || strlen(CHESS_RAB_BOARD[row-1][column-1].piece_rab_name) == 0) {
+                    if(mode == 0) 
                        DrawCircle(RAB_MIDDLE_POINT.x, RAB_MIDDLE_POINT.y, 9.2, RED);
+                }
                 else if(strlen(CHESS_RAB_BOARD[row-1][column-1].piece_rab_name)  != 0)
                           if(((strncmp(CHESS_RAB_BOARD[i][j].piece_rab_name, "b_", 2) == 0) && (strncmp(CHESS_RAB_BOARD[row-1][column-1].piece_rab_name, "w_", 2) == 0)) || ((strncmp(CHESS_RAB_BOARD[i][j].piece_rab_name, "w_", 2) == 0) && (strncmp(CHESS_RAB_BOARD[row-1][column-1].piece_rab_name, "b_", 2) == 0))) {
                               
@@ -1634,8 +1603,10 @@ void DRAW_DIN_RAB_ROCK_MOVES(piece CHESS_RAB_BOARD[rows][rows], piece *piece, in
 
                    if(indicator == 1) break;
                    Vector2 RAB_MIDDLE_POINT = {(v.x + v2.x) /2, (v.y + v2.y) / 2};
-                   if(CHESS_RAB_BOARD[row][column+1].piece_rab_name == NULL || strlen(CHESS_RAB_BOARD[row][column+1].piece_rab_name) == 0) 
-                       DrawCircle(RAB_MIDDLE_POINT.x, RAB_MIDDLE_POINT.y, 9.2, RED);
+                   if(CHESS_RAB_BOARD[row][column+1].piece_rab_name == NULL || strlen(CHESS_RAB_BOARD[row][column+1].piece_rab_name) == 0) {
+                      if(mode == 0) 
+                        DrawCircle(RAB_MIDDLE_POINT.x, RAB_MIDDLE_POINT.y, 9.2, RED);
+                   }
                    else if(strlen(CHESS_RAB_BOARD[row][column+1].piece_rab_name)  != 0) 
                       if(((strncmp(CHESS_RAB_BOARD[i][j].piece_rab_name, "b_", 2) == 0) && (strncmp(CHESS_RAB_BOARD[row][column+1].piece_rab_name, "w_", 2) == 0)) || ((strncmp(CHESS_RAB_BOARD[i][j].piece_rab_name, "w_", 2) == 0) && (strncmp(CHESS_RAB_BOARD[row][column+1].piece_rab_name, "b_", 2) == 0))) {
                           
@@ -1673,8 +1644,10 @@ void DRAW_DIN_RAB_ROCK_MOVES(piece CHESS_RAB_BOARD[rows][rows], piece *piece, in
 
                    if(indicator == 1) break;
                    Vector2 RAB_MIDDLE_POINT = {(v.x + v2.x) /2, (v.y + v2.y) / 2};
-                   if(CHESS_RAB_BOARD[row+1][column].piece_rab_name == NULL || strlen(CHESS_RAB_BOARD[row+1][column].piece_rab_name) == 0) 
-                       DrawCircle(RAB_MIDDLE_POINT.x, RAB_MIDDLE_POINT.y, 9.2, RED);
+                   if(CHESS_RAB_BOARD[row+1][column].piece_rab_name == NULL || strlen(CHESS_RAB_BOARD[row+1][column].piece_rab_name) == 0) {
+                      if(mode == 0) 
+                        DrawCircle(RAB_MIDDLE_POINT.x, RAB_MIDDLE_POINT.y, 9.2, RED);
+                   }
                    else if(strlen(CHESS_RAB_BOARD[row+1][column].piece_rab_name)  != 0) 
                       if(((strncmp(CHESS_RAB_BOARD[i][j].piece_rab_name, "b_", 2) == 0) && (strncmp(CHESS_RAB_BOARD[row+1][column].piece_rab_name, "w_", 2) == 0)) || ((strncmp(CHESS_RAB_BOARD[i][j].piece_rab_name, "w_", 2) == 0) && (strncmp(CHESS_RAB_BOARD[row+1][column].piece_rab_name, "b_", 2) == 0))) {
 
@@ -1755,8 +1728,10 @@ void DRAW_DIN_RAB_ROCK_MOVES(piece CHESS_RAB_BOARD[rows][rows], piece *piece, in
 
                    if(indicator == 1) break;
                    Vector2 RAB_MIDDLE_POINT = {(v.x + v2.x) /2, (v.y + v2.y) / 2};
-                   if(CHESS_RAB_BOARD[row][column-1].piece_rab_name == NULL || strlen(CHESS_RAB_BOARD[row][column-1].piece_rab_name) == 0) 
+                   if(CHESS_RAB_BOARD[row][column-1].piece_rab_name == NULL || strlen(CHESS_RAB_BOARD[row][column-1].piece_rab_name) == 0) {
+                      if(mode == 0) 
                        DrawCircle(RAB_MIDDLE_POINT.x, RAB_MIDDLE_POINT.y, 9.2, RED);
+                   }
                    else if(strlen(CHESS_RAB_BOARD[row][column-1].piece_rab_name)  != 0) 
                       if(((strncmp(CHESS_RAB_BOARD[i][j].piece_rab_name, "b_", 2) == 0) && (strncmp(CHESS_RAB_BOARD[row][column-1].piece_rab_name, "w_", 2) == 0)) || ((strncmp(CHESS_RAB_BOARD[i][j].piece_rab_name, "w_", 2) == 0) && (strncmp(CHESS_RAB_BOARD[row][column-1].piece_rab_name, "b_", 2) == 0))) {
 
@@ -2889,6 +2864,8 @@ int DRAW_DIN_RAB_KING_MOVES(piece CHESS_RAB_BOARD[rows][rows], piece *piece, int
 
 
 void DRAW_RAB_BLACK_PAWN_MOVES(piece CHESS_RAB_BOARD[rows][rows], piece *piece, int i, int j, int mode) {
+      memset(piece->POSSIBLE_RAB_MOVES, 0, sizeof(piece->POSSIBLE_RAB_MOVES));
+      if(role == 0) return;
 
       if (
           piece->pos.y == 798 && 
@@ -3311,22 +3288,30 @@ void CHECK_RAB_COLLISION(Sound piece_sound, piece CHESS_RAB_BOARD[rows][columns]
 
 
                                   if(r.x != -1 && CheckCollisionPointRec(GetMousePosition(), r) ) {
-                                      int x = r.y / SQUARE_HEIGHT_AND_WIDTH;
-                                      int y = r.x / SQUARE_HEIGHT_AND_WIDTH;
+                                        int x = r.y / SQUARE_HEIGHT_AND_WIDTH;
+                                        int y = r.x / SQUARE_HEIGHT_AND_WIDTH;
 
-                                      
-                                      if((strncmp(CHESS_RAB_BOARD[i][j].piece_rab_name, "w_p",3) == 0 && (role == 0)) || (strncmp(CHESS_RAB_BOARD[i][j].piece_rab_name, "b_p", 3) == 0 && role == 1)) { 
+                                  if((strncmp(CHESS_RAB_BOARD[i][j].piece_rab_name, "w_p", 3) == 0 && role == 0) || 
+                                  (strncmp(CHESS_RAB_BOARD[i][j].piece_rab_name, "b_p", 3) == 0 && role == 1)) {
 
-                                        CHESS_RAB_BOARD[x][y].piece_rab_name = CHESS_RAB_BOARD[i][j].piece_rab_name;
-                                        CHESS_RAB_BOARD[x][y].pos.x = y*SQUARE_HEIGHT_AND_WIDTH;
-                                        CHESS_RAB_BOARD[x][y].pos.y = x*SQUARE_HEIGHT_AND_WIDTH;
-                                        (strncmp(CHESS_RAB_BOARD[i][j].piece_rab_name, "w_p", 3) == 0) ? (role = 1) : (role = 0);
-                                        CHESS_RAB_BOARD[i][j].piece_rab_name = "";
+                                    int DIN_RAB_EAT_OR_NO = 0;
+                                    if(CHESS_RAB_BOARD[x][y].din_rab_en_passant_rab_counter == 2)
+                                      DIN_RAB_EAT_OR_NO = 1;
 
-                                      }
+                                    CHESS_RAB_BOARD[x][y].piece_rab_name = CHESS_RAB_BOARD[i][j].piece_rab_name;
+                                    CHESS_RAB_BOARD[x][y].pos.x = y*SQUARE_HEIGHT_AND_WIDTH;
+                                    CHESS_RAB_BOARD[x][y].pos.y = x*SQUARE_HEIGHT_AND_WIDTH;
+                                    role = (role == 0) ? 1 : 0;
+                                    CHESS_RAB_BOARD[i][j].piece_rab_name = "";
 
-
-                                  }else if(r2.x != -1 && CheckCollisionPointRec(GetMousePosition(), r2)) {
+                                    if(DIN_RAB_EAT_OR_NO) {
+                                      if (strncmp(CHESS_RAB_BOARD[x][y].piece_rab_name, "w_p", 3) == 0) 
+                                          CHESS_RAB_BOARD[x-1][y].piece_rab_name = "";
+                                      else if(strncmp(CHESS_RAB_BOARD[x][y].piece_rab_name, "b_p", 3) == 0) 
+                                          CHESS_RAB_BOARD[x+1][y].piece_rab_name = "";
+        }
+    }
+}else if(r2.x != -1 && CheckCollisionPointRec(GetMousePosition(), r2)) {
 
                                       int x = r2.y / SQUARE_HEIGHT_AND_WIDTH;
                                       int y = r2.x /SQUARE_HEIGHT_AND_WIDTH;
@@ -3340,7 +3325,7 @@ void CHECK_RAB_COLLISION(Sound piece_sound, piece CHESS_RAB_BOARD[rows][columns]
                                         CHESS_RAB_BOARD[x][y].piece_rab_name = CHESS_RAB_BOARD[i][j].piece_rab_name;
                                         CHESS_RAB_BOARD[x][y].pos.x = y*SQUARE_HEIGHT_AND_WIDTH;
                                         CHESS_RAB_BOARD[x][y].pos.y = x*SQUARE_HEIGHT_AND_WIDTH;
-                                        (strncmp(CHESS_RAB_BOARD[i][j].piece_rab_name, "w_p", 3) == 0) ? (role = 1) : (role = 0);
+                                        role = (role == 0) ? 1 : 0;
                                         CHESS_RAB_BOARD[i][j].piece_rab_name = "";
                                         if(DIN_RAB_EAT_OR_NO) {
                                           if (strncmp(CHESS_RAB_BOARD[x][y].piece_rab_name, "w_p", 3) == 0) 
@@ -3361,7 +3346,7 @@ void CHECK_RAB_COLLISION(Sound piece_sound, piece CHESS_RAB_BOARD[rows][columns]
                                             CHESS_RAB_BOARD[x][y].piece_rab_name = CHESS_RAB_BOARD[i][j].piece_rab_name;
                                             CHESS_RAB_BOARD[x][y].pos.x = y*SQUARE_HEIGHT_AND_WIDTH;
                                             CHESS_RAB_BOARD[x][y].pos.y = x*SQUARE_HEIGHT_AND_WIDTH;
-                                            (strncmp(CHESS_RAB_BOARD[i][j].piece_rab_name, "w_p", 3) == 0) ? (role = 1) : (role = 0);
+                                            role = (role == 0) ? 1 : 0;
                                             CHESS_RAB_BOARD[i][j].piece_rab_name = "";
                                           }
                                       }
@@ -3374,7 +3359,7 @@ void CHECK_RAB_COLLISION(Sound piece_sound, piece CHESS_RAB_BOARD[rows][columns]
                                               CHESS_RAB_BOARD[x][y].piece_rab_name = CHESS_RAB_BOARD[i][j].piece_rab_name;
                                               CHESS_RAB_BOARD[x][y].pos.x = y*SQUARE_HEIGHT_AND_WIDTH;
                                               CHESS_RAB_BOARD[x][y].pos.y = x*SQUARE_HEIGHT_AND_WIDTH;
-                                              (strncmp(CHESS_RAB_BOARD[i][j].piece_rab_name, "w_p", 3) == 0) ? (role = 1) : (role = 0);
+                                              role = (role == 0) ? 1 : 0;
                                               CHESS_RAB_BOARD[i][j].piece_rab_name = "";
                                           } 
                                       }
@@ -3392,7 +3377,7 @@ void CHECK_RAB_COLLISION(Sound piece_sound, piece CHESS_RAB_BOARD[rows][columns]
                                               CHESS_RAB_BOARD[x][y].piece_rab_name = CHESS_RAB_BOARD[i][j].piece_rab_name;
                                               CHESS_RAB_BOARD[x][y].pos.x = y*SQUARE_HEIGHT_AND_WIDTH;
                                               CHESS_RAB_BOARD[x][y].pos.y = x*SQUARE_HEIGHT_AND_WIDTH;
-                                              (strncmp(CHESS_RAB_BOARD[i][j].piece_rab_name, "w_k_", 4) == 0) ? (role = 1) : (role = 0);
+                                              role = (role == 0) ? 1 : 0;
                                               CHESS_RAB_BOARD[i][j].piece_rab_name = "";
                                           }
                                       }
@@ -3448,7 +3433,7 @@ void CHECK_RAB_COLLISION(Sound piece_sound, piece CHESS_RAB_BOARD[rows][columns]
                                                       CHESS_RAB_BOARD[x][y-1].piece_rab_name = "";
                                                   }
 
-                                                  (strncmp(CHESS_RAB_BOARD[i][j].piece_rab_name, "w_", 2) == 0) ? (role = 1) : (role = 0);
+                                                  role = (role == 0) ? 1 : 0;
                                                   CHESS_RAB_BOARD[i][j].piece_rab_name = "";
 
                                               }else {
@@ -3456,7 +3441,7 @@ void CHECK_RAB_COLLISION(Sound piece_sound, piece CHESS_RAB_BOARD[rows][columns]
                                                   CHESS_RAB_BOARD[x][y].pos.x = y*SQUARE_HEIGHT_AND_WIDTH;
                                                   CHESS_RAB_BOARD[x][y].pos.y = x*SQUARE_HEIGHT_AND_WIDTH;
                                                   CHESS_RAB_BOARD[x][y].moved = 1;
-                                                  (strncmp(CHESS_RAB_BOARD[i][j].piece_rab_name, "w_", 2) == 0) ? (role = 1) : (role = 0);
+                                                  role = (role == 0) ? 1 : 0;
                                                   CHESS_RAB_BOARD[i][j].piece_rab_name = "";
                                               }
                                               
@@ -4140,6 +4125,8 @@ int main(int argc, char *argv[]) {
 
          // printf("VALUEEEEEEEEEEEEEEE : %d\n", CHECK_DIN_RAB_SQUARE_SAFETY(CHESS_RAB_BOARD, 0, 3, 'W'));
 
+        printf("THIS IS THE EN PASSANT VALUE : %d\n", CHESS_RAB_BOARD[5][4].din_rab_en_passant);
+        printf("THIS IS THE EN PASSANT VALUE : %d\n", CHESS_RAB_BOARD[5][2].din_rab_en_passant);
          DIN_RAB_CHECKMATE(CHESS_RAB_BOARD);
 
          EndDrawing();
